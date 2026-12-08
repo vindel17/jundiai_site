@@ -6,7 +6,9 @@ describe("regras do atendimento", () => {
   it("não afirma estoque e inclui a base da loja", () => {
     const texto = instrucoes("Retirada na loja, de segunda a sexta.");
     expect(texto).toContain("Retirada na loja, de segunda a sexta.");
-    expect(texto).toContain("Não invente a data");
+    expect(texto).toContain("15 de janeiro de 2027");
+    expect(texto).toContain("CIJUN Benefícios");
+    expect(texto).toContain("Não invente outra data");
     expect(texto).toContain("Não diga que a loja é a Prefeitura");
     expect(consultarDisponibilidade({ peca: "camiseta", tamanho: "8" }).situacao).toBe("incompleta");
     const consulta = consultarDisponibilidade({ peca: "camiseta-manga-curta", tamanho: "8" });

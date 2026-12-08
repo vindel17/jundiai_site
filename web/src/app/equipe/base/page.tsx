@@ -3,6 +3,7 @@ import { acessoEquipe } from "@/app/equipe/acesso";
 import { NavAdmin, NegadoAdmin } from "@/app/equipe/nav-admin";
 import { lerBaseBot } from "@/lib/whatsapp/ia/base";
 import { LIMITE_BASE } from "@/lib/whatsapp/ia/regras";
+import { APLICATIVO_VOUCHER, COMPRAS_VOUCHER_LABEL } from "@/lib/voucher/fatos";
 import { salvarBase } from "./acoes";
 
 const PAGINA = "/equipe/base";
@@ -45,7 +46,8 @@ export default async function BaseDoBotPage({
       <NavAdmin atual={PAGINA} />
       <p className="equipe-lead">
         Este texto ensina o atendimento do WhatsApp a falar da pré-reserva e do jeito da loja trabalhar.
-        O bot continua sem inventar a data do voucher, o nome do aplicativo ou se uma peça está no estoque.
+        O bot já usa a data de {COMPRAS_VOUCHER_LABEL}, o aplicativo {APLICATIVO_VOUCHER} e os valores oficiais.
+        Ele continua sem inventar estoque nem detalhes que não estejam neste texto ou nas regras.
       </p>
       {feedback ? <p className="equipe-aviso" role="status">{feedback}</p> : null}
       {base ? (

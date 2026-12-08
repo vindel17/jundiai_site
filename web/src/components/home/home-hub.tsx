@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContadorKits } from "@/components/contador-kits";
 import { getWhatsAppUrl, MENSAGEM_SEPARAR, SITE } from "@/lib/constants";
+import { COMPRAS_VOUCHER_LABEL } from "@/lib/voucher/fatos";
 
 export function HomeHub({ total }: { total: number }) {
   const whatsapp = getWhatsAppUrl(MENSAGEM_SEPARAR);
@@ -15,8 +16,8 @@ export function HomeHub({ total }: { total: number }) {
             Uniforme escolar <span>em Jundiaí</span>
           </h1>
           <p className="home-lead">
-            Conheça a Uniforme Jundiaí e reserve o kit da rede municipal. Escolha
-            a escola e os tamanhos das peças, sem pagar agora.
+            As compras com o voucher da Prefeitura começam em {COMPRAS_VOUCHER_LABEL}.
+            Reserve o kit da rede municipal, escolha a escola e os tamanhos, sem pagar agora.
           </p>
           <ContadorKits total={total} />
 
@@ -30,7 +31,7 @@ export function HomeHub({ total }: { total: number }) {
                 </span>
               </strong>
               <span>
-                A gente separa o kit e avisa quando o voucher abrir. A reserva não
+                A gente separa o kit para {COMPRAS_VOUCHER_LABEL}. A reserva não
                 obriga a compra.
               </span>
             </Link>

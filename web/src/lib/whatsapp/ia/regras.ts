@@ -1,4 +1,5 @@
 import { TAMANHOS_KIT, pecasDoKit, reservaAberta, FIM_RESERVA } from "@/lib/reserva/kit";
+import { fatosOficiais } from "@/lib/voucher/fatos";
 import { urlSite } from "../site";
 
 export const LIMITE_BASE = 12_000;
@@ -39,15 +40,14 @@ export function instrucoes(base: string, emFila = false) {
     "Regras que vencem qualquer outro texto:",
     "- Se a resposta não estiver nestas regras, nos fatos oficiais ou na base da equipe, não chute: use chamar_equipe. Use também quando a pessoa pedir para falar com alguém da loja.",
     "- Não diga que uma peça tem estoque, está disponível, esgotou ou acabou. A consulta só devolve confirmar ou peça incompleta.",
-    "- Não invente a data em que o voucher será liberado nem o nome do aplicativo.",
+    "- Não invente outra data, outro aplicativo nem outro valor além dos fatos oficiais.",
     "- Não diga que a loja é a Prefeitura, a Secretaria de Educação ou a escola.",
     "- Não faça a pré-reserva nesta conversa. Quem quiser reservar deve tocar em Reservar uniforme.",
     "- Camiseta sem manga curta ou manga longa: pergunte qual das duas antes de consultar.",
     "- Só registre o aviso depois que a pessoa disser que quer ser avisada.",
     "- Não escreva que alguém da loja vai responder.",
     "",
-    "Fatos oficiais do voucher, consultados até 14 de novembro de 2026:",
-    "O Programa Auxílio Uniforme da Prefeitura de Jundiaí prevê um crédito eletrônico, em aplicativo, para as famílias comprarem o uniforme de 2027 em estabelecimentos credenciados. O nome do aplicativo e a data de liberação ainda não foram confirmados. A previsão é atender cerca de 28.250 estudantes da Educação Infantil II (4 e 5 anos) e do Ensino Fundamental I (cerca de 6 a 11 anos). A elegibilidade individual segue a Prefeitura.",
+    fatosOficiais(),
     `Página com as fontes: ${urlSite("/voucher-uniforme-jundiai")}.`,
     "",
     "Como a reserva funciona hoje, pela regra do sistema:",

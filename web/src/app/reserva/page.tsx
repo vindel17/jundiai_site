@@ -18,11 +18,12 @@ import { lerContadorPublico } from "@/lib/reserva/contador-publico";
 import { listarReservasDoTelefone, reservasAtivas } from "@/lib/reserva/consultas";
 import { fotoDoKit } from "@/lib/reserva/fotos";
 import { reservaAberta } from "@/lib/reserva/kit";
+import { COMPRAS_VOUCHER_LABEL } from "@/lib/voucher/fatos";
 import { adminConfigurado } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const TITULO_RESERVA = "Uniforme escolar da rede municipal de Jundiaí 2027";
-const DESCRICAO_RESERVA = "Veja as peças do kit, escolha os tamanhos e faça a pré-reserva gratuita. Receba pelo WhatsApp o aviso de quando puder usar o voucher.";
+const DESCRICAO_RESERVA = `Veja as peças do kit, escolha os tamanhos e faça a pré-reserva gratuita. A Prefeitura informou que as compras com o voucher começam em ${COMPRAS_VOUCHER_LABEL}.`;
 const URL_RESERVA = `https://${DOMINIO_PADRAO}/reserva`;
 
 export const metadata: Metadata = {
@@ -109,7 +110,7 @@ export default async function ReservaPage({
         <h1 className="uj-page-title">{TITULO_RESERVA}</h1>
         <p className="uj-page-lead">
           {aberta
-            ? "Escolha os tamanhos e faça a pré-reserva gratuita, sem compromisso de compra. Você pode pedir um aviso pelo WhatsApp para saber quando o voucher da Prefeitura liberar."
+            ? `Escolha os tamanhos e faça a pré-reserva gratuita, sem compromisso de compra. A Prefeitura informou que as compras com o voucher começam em ${COMPRAS_VOUCHER_LABEL}.`
             : "O prazo para reservar terminou. Se você já fez a reserva, pode ver os detalhes aqui."}
         </p>
         <ContadorKits total={total} />
