@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Formulario } from "@/app/pontos/controles";
 import { Seletor } from "@/app/pontos/retirada";
 import { rede, usuario } from "@/lib/pontos/dados";
@@ -42,10 +41,9 @@ export default async function Pedidos() {
     : [];
   return (
     <main className="pontos">
-      <h1>Pedidos nos pontos</h1>
-      <Link href="/pontos">Encontrar um ponto parceiro</Link>
+      <h1>Pedidos, retiradas e trocas</h1>
       {!vendas.length && (
-        <p>Você ainda não fez pedidos para retirar nos pontos.</p>
+        <p>Você ainda não fez pedidos para retirada.</p>
       )}
       {vendas.map((v) => {
         const p = locais.find((p) => p.id === v.ponto);

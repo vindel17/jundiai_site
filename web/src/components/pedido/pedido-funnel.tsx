@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Seletor } from "@/app/pontos/retirada";
 import type { Local } from "@/lib/pontos/regras";
@@ -198,6 +199,7 @@ export function PedidoFunnel({
               valor={rascunho.ponto}
               onChange={(ponto) => alterar({ ponto })}
             />
+            <Link href="/pontos">Ver endereços, horários e estoque</Link>
           </div>
         )}
       </section>
