@@ -31,10 +31,16 @@ export default async function EntrarPage({
   return (
     <AppShell>
       <main className="entrar-page">
-        <span className="uj-kicker">Rede municipal de {SITE.city}</span>
+        <span className="uj-kicker">
+          {destino === "/parceiro"
+            ? "Área do parceiro"
+            : `Rede municipal de ${SITE.city}`}
+        </span>
         <h1 className="entrar-title">Entre com seu WhatsApp</h1>
         <p className="entrar-lead">
-          Digite seu número para receber o código de acesso.
+          {destino === "/parceiro"
+            ? "Use o WhatsApp do responsável ou do atendente cadastrado para entrar. Se é seu primeiro acesso, você poderá cadastrar seu comércio."
+            : "Digite seu número para receber o código de acesso."}
         </p>
 
         <EntrarForm proximo={destino} />

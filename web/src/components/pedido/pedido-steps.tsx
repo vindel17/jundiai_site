@@ -45,11 +45,12 @@ export function AlunoStep({ alunoNome, escola, onNome, onEscola }: AlunoProps) {
 }
 
 type EntregaProps = {
+  parceiros?: boolean;
   delivery: DeliveryOption;
   onDelivery: (value: DeliveryOption) => void;
 };
 
-export function EntregaStep({ delivery, onDelivery }: EntregaProps) {
+export function EntregaStep({ delivery, onDelivery, parceiros }: EntregaProps) {
   return (
     <>
       <div>
@@ -76,9 +77,15 @@ export function EntregaStep({ delivery, onDelivery }: EntregaProps) {
         >
           <span className="uj-radio" aria-hidden />
           <span>
-            <span className="uj-option-title">Combinar a retirada</span>
+            <span className="uj-option-title">
+              {parceiros
+                ? "Retirar em um ponto parceiro"
+                : "Combinar a retirada"}
+            </span>
             <span className="uj-option-sub">
-              A gente combina com você pelo WhatsApp
+              {parceiros
+                ? "Previsão de 1 dia útil após o pagamento"
+                : "A gente combina com você pelo WhatsApp"}
             </span>
           </span>
         </button>

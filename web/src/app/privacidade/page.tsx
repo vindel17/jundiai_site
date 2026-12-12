@@ -44,10 +44,21 @@ export default function PrivacidadePage() {
             também o Google Analytics e o pixel da Meta para medir campanhas.
           </p>
 
+          <p>
+            Para pedidos nos pontos parceiros, registramos WhatsApp, aluno,
+            escola, peças, valores, ponto escolhido e movimentações de retirada
+            e troca. Ao abrir um link de parceiro, um cookie identifica a
+            indicação por até 24 horas para calcular a comissão.
+          </p>
+
+          <p>
+            No cadastro de parceiros, usamos os dados do responsável e do comércio, comprovante de CNPJ, fotos da fachada e do espaço de guarda para avaliar o atendimento. O responsável e a gestão podem consultar esses arquivos. Registramos os acessos e as decisões da análise. Após a aprovação, solicitamos titular e chave Pix para repasse. Os dados financeiros e as fotos da análise ficam fora da página pública.
+          </p>
           <h2>3. Finalidades</h2>
           <ul>
             <li>Produzir e enviar o kit de etiquetas</li>
             <li>Comunicar status do pedido pelo WhatsApp</li>
+            <li>Organizar retiradas, trocas e avisos de reposição solicitados</li>
             <li>Analisar demanda por escola e região</li>
             <li>Melhorar o atendimento e futuras campanhas</li>
           </ul>
@@ -64,6 +75,13 @@ export default function PrivacidadePage() {
             Podemos compartilhar dados com prestadores essenciais (hospedagem,
             planilha de CRM, Correios/transportadora e ferramentas de mensagens),
             apenas para cumprir as finalidades acima.
+          </p>
+
+          <p>
+            Os pontos parceiros consultam números de pedido, situação,
+            quantidade de pacotes e comissões. Os dados de contato da família
+            ficam com a central. Publicamos nome, endereço, horários e amostras
+            dos comércios ativos.
           </p>
 
           <h2>6. Retenção</h2>

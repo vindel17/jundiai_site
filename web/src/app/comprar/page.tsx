@@ -1,3 +1,5 @@
+import { lerSelecao } from "@/lib/pontos/carrinho";
+import { rede } from "@/lib/pontos/dados";
 import type { Metadata } from "next";
 import { PedidoFunnel } from "@/components/pedido/pedido-funnel";
 import { ProvaSocial } from "@/components/prova-social/prova-social";
@@ -14,7 +16,13 @@ export const metadata: Metadata = {
   alternates: { canonical: "/comprar" },
 };
 
-export default async function ComprarPage() {
+export default async function ComprarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ local?: string; itens?: string }>;
+}) {
+  const { local, itens } = await searchParams;
+  const { pontos, saldos } = await rede();
   const [avaliacoes, resumos] = await Promise.all([
     listarAvaliacoesPublicas(),
     listarResumosAvaliacao(),
@@ -23,6 +31,10 @@ export default async function ComprarPage() {
 
   return (
     <PedidoFunnel
+      selecao={lerSelecao(itens)}
+      saldos={saldos}
+      pontos={pontos}
+      local={pontos.find((p) => p.id === local)?.id}
       provaSocial={
         <ProvaSocial
           avaliacoes={avaliacoes}

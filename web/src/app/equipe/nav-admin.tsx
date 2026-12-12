@@ -2,6 +2,7 @@ import Link from "next/link";
 
 const TELAS = [
   { href: "/equipe/reservas", rotulo: "Reservas" },
+  { href: "/equipe/pontos", rotulo: "Pontos parceiros" },
   { href: "/equipe/avisos", rotulo: "Aviso do voucher" },
   { href: "/equipe/atendimento", rotulo: "Atendimento" },
   { href: "/equipe/base", rotulo: "Base do bot" },

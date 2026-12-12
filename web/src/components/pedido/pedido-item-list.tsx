@@ -12,6 +12,7 @@ import {
 import type { DraftMap } from "@/lib/pedido-rascunho";
 
 type Props = {
+  saldos?: Record<string, number>;
   draft: DraftMap;
   showSizeWarning: boolean;
   onToggle: (id: string) => void;
@@ -20,6 +21,7 @@ type Props = {
 };
 
 export function PedidoItemList({
+  saldos,
   draft,
   showSizeWarning,
   onToggle,
@@ -33,6 +35,10 @@ export function PedidoItemList({
         const detailId = `detalhe-${item.id}`;
         const isPhoto =
           item.image.endsWith(".jpg") || item.image.endsWith(".png");
+        const saldo =
+          saldos && row.tamanho
+            ? (saldos[item.id + ":" + row.tamanho] ?? 0)
+            : undefined;
         const disponibilidade = row.tamanho
           ? getDisponibilidade(item.id, row.tamanho)
           : null;
@@ -105,8 +111,14 @@ export function PedidoItemList({
                 ) : null}
 
                 {disponibilidade ? (
-                  <p className={`uj-availability uj-availability-${disponibilidade.status}`}>
-                    {describeDisponibilidade(disponibilidade)}
+                  <p
+                    className={`uj-availability uj-availability-${disponibilidade.status}`}
+                  >
+                    {saldo === undefined
+                      ? describeDisponibilidade(disponibilidade)
+                      : saldo > 0
+                        ? saldo + " disponíveis na central"
+                        : "Sem estoque. Peça um aviso no resumo."}
                   </p>
                 ) : null}
 

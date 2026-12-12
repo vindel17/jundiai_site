@@ -1,3 +1,4 @@
+import { rede } from "@/lib/pontos/dados";
 import type { Metadata } from "next";
 import { PedidoResumo } from "./pedido-resumo";
 import { codigoDoCookie } from "@/app/conta/indicacao-acoes";
@@ -22,5 +23,14 @@ export default async function PedidoResumoPage() {
     } = await supabase.auth.getUser();
     logado = Boolean(user);
   }
-  return <PedidoResumo convite={convite && !logado} />;
+  const { pontos, saldos } = await rede();
+  return (
+    <PedidoResumo
+      venda={crypto.randomUUID()}
+      pontos={pontos}
+      saldos={saldos}
+      logado={logado}
+      convite={convite && !logado}
+    />
+  );
 }

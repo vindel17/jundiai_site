@@ -1,0 +1,127 @@
+main.uj-parceria {
+  max-width: 64rem;
+  gap: 1.45rem;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+.uj-parceria .uj-chamada {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+.uj-vitrine,
+.uj-valores,
+.uj-sim,
+.uj-passos {
+  display: grid;
+  gap: 1.3rem;
+  align-items: center;
+}
+.uj-vitrine {
+  padding: clamp(1.25rem, 4vw, 3rem);
+  background: linear-gradient(115deg, #f3f8ff, #e4f0ff);
+  border-radius: 1.5rem;
+}
+.uj-vitrine > div,
+.uj-valores > div,
+.uj-passos > div,
+.uj-sim > div {
+  display: grid;
+  gap: 0.75rem;
+}
+.uj-vitrine svg {
+  width: 100%;
+  max-width: 21rem;
+  margin: auto;
+}
+.uj-vitrine h1 {
+  font-size: clamp(2.1rem, 4vw, 3.15rem);
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+.uj-parceria .principal {
+  display: inline-block;
+  padding: 1rem 1.3rem;
+  justify-self: start;
+  margin-top: 0.5rem;
+}
+.uj-valores > div {
+  gap: 0.15rem;
+  padding: 1.2rem;
+  border-left: 4px solid #f26522;
+}
+.uj-valores > div + div {
+  border-color: #1e6fd6;
+}
+.uj-valores strong,
+.uj-sim output {
+  color: var(--accent-dark);
+  font-size: 2rem;
+  font-weight: 800;
+}
+.uj-liberdade {
+  background: #14283f;
+  color: white;
+  border-radius: 1.2rem;
+  padding: 1.5rem;
+}
+.uj-liberdade p {
+  color: #eff6ff;
+  margin-top: 0.6rem;
+}
+.uj-passos {
+  align-items: start;
+  margin-bottom: 1rem;
+}
+.uj-passos span {
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  background: #dbeaff;
+  color: #1558b0;
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+}
+.uj-passos h3 {
+  font-weight: 700;
+}
+.uj-parceria section.uj-sim {
+  display: grid;
+  gap: 2rem;
+  padding: clamp(1rem, 4vw, 2.3rem);
+  background: var(--bg-alt);
+}
+.uj-sim input[type="range"] {
+  padding: 0;
+  accent-color: var(--accent-dark);
+  min-height: 2rem;
+}
+.uj-parceria h2 {
+  font-size: 1.65rem;
+}
+@media (min-width: 690px) {
+  .uj-vitrine {
+    grid-template-columns: 1.35fr 1fr;
+  }
+  .uj-valores,
+  .uj-sim {
+    grid-template-columns: 1fr 1fr;
+  }
+  .uj-passos {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+@media (max-width: 689px) {
+  .uj-vitrine svg {
+    max-width: 12rem;
+  }
+  .uj-valores {
+    gap: 0.5rem;
+  }
+  .uj-valores > div {
+    padding: 0.4rem 1rem;
+  }
+}

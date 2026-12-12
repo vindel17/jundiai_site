@@ -14,6 +14,7 @@
 @import "./styles/conta.css";
 @import "./styles/reserva.css";
 @import "./styles/prova-social.css";
+@import "./styles/pontos.css";
 
 :root {
   --ink: #14283f;

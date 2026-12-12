@@ -1,13 +1,12 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useState, type ReactNode } from "react";
+import { Seletor } from "@/app/pontos/retirada";
+import type { Local } from "@/lib/pontos/regras";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { CATALOGO, formatBRL, type Tamanho } from "@/data/catalogo";
 import { SITE } from "@/lib/constants";
-import {
-  linhasDoRascunho,
-  pedidoDoRascunho,
-} from "@/lib/pedido-rascunho";
+import { linhasDoRascunho, pedidoDoRascunho } from "@/lib/pedido-rascunho";
 import {
   calcTotalCents,
   splitLines,
@@ -26,20 +25,43 @@ type NextAction =
   | { kind: "finish"; label: string };
 
 type Props = {
+  saldos: Record<string, number>;
+  pontos: Local[];
+  local?: string;
+  selecao?: import("@/lib/pedido-rascunho").DraftMap;
   provaSocial?: ReactNode;
 };
 
-export function PedidoFunnel({ provaSocial }: Props) {
+export function PedidoFunnel({
+  provaSocial,
+  pontos,
+  local,
+  saldos,
+  selecao,
+}: Props) {
   const router = useRouter();
   const help = useHelpWhatsApp();
   const { rascunho, alterar, alterarDraft } = usePedidoRascunho();
   const [error, setError] = useState<string | null>(null);
   const [showSizeWarning, setShowSizeWarning] = useState(false);
 
+  useEffect(() => {
+    if (local) {
+      alterar({
+        delivery: "retirada",
+        ponto: local,
+        ...(selecao ? { draft: selecao } : {}),
+      });
+      if (selecao)
+        window.history.replaceState(null, "", "/comprar?local=" + local);
+    }
+  }, [local, alterar, selecao]);
   const { draft, delivery, fotoNome } = rascunho;
   const lines = useMemo(() => linhasDoRascunho(draft), [draft]);
 
-  const selectedCount = Object.values(draft).filter((row) => row.selected).length;
+  const selectedCount = Object.values(draft).filter(
+    (row) => row.selected,
+  ).length;
   const totalCents = calcTotalCents(lines);
   const { comprando, aguardando } = splitLines(lines);
   const totalPieces = comprando.reduce((sum, line) => sum + line.qty, 0);
@@ -126,6 +148,14 @@ export function PedidoFunnel({ provaSocial }: Props) {
   return (
     <>
       <PedidoHero />
+      {delivery === "retirada" &&
+        pontos.some((p) => p.id === rascunho.ponto) && (
+          <div className="pontos">
+            <small>
+              Retirada em {pontos.find((p) => p.id === rascunho.ponto)?.nome}
+            </small>
+          </div>
+        )}
 
       <section className="uj-section" id="passo-1">
         <div className="uj-step-head">
@@ -136,6 +166,7 @@ export function PedidoFunnel({ provaSocial }: Props) {
           Toque em “Escolher” e depois marque o tamanho.
         </p>
         <PedidoItemList
+          saldos={delivery === "retirada" && pontos.length ? saldos : undefined}
           draft={draft}
           showSizeWarning={showSizeWarning}
           onToggle={toggleItem}
@@ -158,7 +189,17 @@ export function PedidoFunnel({ provaSocial }: Props) {
         <EntregaStep
           delivery={delivery}
           onDelivery={(value) => alterar({ delivery: value })}
+          parceiros={!!pontos.length}
         />
+        {delivery === "retirada" && pontos.length > 0 && (
+          <div className="pontos">
+            <Seletor
+              pontos={pontos}
+              valor={rascunho.ponto}
+              onChange={(ponto) => alterar({ ponto })}
+            />
+          </div>
+        )}
       </section>
 
       <IncludedBanner />

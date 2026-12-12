@@ -63,6 +63,7 @@ export default async function ContaPage() {
         WhatsApp verificado · {formatarCelular(user?.phone ?? "")}
       </span>
       <h1 className="entrar-title">Minha conta</h1>
+      <Link className="uj-link" href="/conta/pedidos">Pedidos, retiradas e trocas</Link>
       <p className="entrar-lead">
         A reserva do uniforme e o que você já separou neste número.
       </p>

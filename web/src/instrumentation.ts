@@ -102,6 +102,16 @@ function checagens(): Checagem[] {
 }
 
 export function register() {
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.PONTOS_FILA_ATIVA === "1" && process.env.NEXT_PHASE !== "phase-production-build") {
+    setInterval(async () => {
+      try {
+        const { enviarAvisos, enviarCadastros } = await import("./lib/pontos/avisos");
+        if (!(await Promise.all([enviarAvisos(),enviarCadastros()])).every(Boolean)) console.warn("[pontos] Avisos pendentes. Confira os modelos e a conexão.");
+      } catch {
+        console.warn("[pontos] Falha ao processar a fila.");
+      }
+    }, 60000).unref();
+  }
   const pendentes = checagens().filter((item) => !item.ok);
   if (pendentes.length === 0) return;
 

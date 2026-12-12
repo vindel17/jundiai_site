@@ -1,0 +1,174 @@
+.pontos,
+.pontos :is(section, article, form, label, .qr) {
+  display: grid;
+  gap: 0.8rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pontos {
+  margin: 1.25rem auto;
+  color: var(--ink);
+  line-height: 1.5;
+}
+main.pontos {
+  padding: 0 1rem 3rem;
+  gap: 1.1rem;
+}
+.pontos :is(section, article) {
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  padding: 1.1rem;
+  box-shadow: 0 6px 22px #14283f09;
+}
+.pontos h1,
+.pontos h2 {
+  font-family: var(--font-display), Georgia, serif;
+  letter-spacing: -0.025em;
+  margin: 0;
+  line-height: 1.14;
+}
+.pontos h1 {
+  font-size: 2rem;
+}
+.pontos h2 {
+  font-size: 1.35rem;
+}
+.pontos p {
+  color: #405676;
+  font-size: 0.95rem;
+  margin: 0;
+}
+.pontos small {
+  border-radius: 0.6rem;
+  background: #e9f3ff;
+  color: var(--accent-dark);
+  padding: 0.4rem 0.65rem;
+  font-weight: 700;
+  justify-self: start;
+}
+.pontos a {
+  font-weight: 650;
+  color: var(--accent-dark);
+  text-decoration: underline;
+  text-underline-offset: 0.2rem;
+}
+.pontos label {
+  font-size: 0.9rem;
+  gap: 0.3rem;
+  font-weight: 600;
+}
+.pontos :is(input, select):not([type="hidden"]) {
+  border: 1px solid #a8bed6;
+  border-radius: 0.65rem;
+  background: white;
+  min-width: 0;
+  width: 100%;
+  font-size: 1rem;
+  padding: 0.65rem;
+  font-weight: 400;
+}
+.pontos button,
+.pontos .principal {
+  padding: 0.7rem 1rem;
+  border-radius: 0.75rem;
+  background: var(--accent-dark);
+  color: white;
+  text-decoration: none;
+  text-align: center;
+  cursor: pointer;
+  font-weight: 650;
+  min-height: 44px;
+}
+.pontos button:hover {
+  background: #104682;
+}
+.pontos button:disabled {
+  opacity: 0.65;
+}
+.pontos summary {
+  cursor: pointer;
+  color: var(--accent-dark);
+  font-weight: 650;
+  padding: 0.75rem 0;
+}
+.pontos details,
+.pontos .linha {
+  border-top: 1px solid var(--line);
+}
+.pontos details[open] > :not(summary) {
+  margin: 0.75rem 0;
+}
+.pontos .linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+}
+.pontos .linha form:has(input[type="number"]) {
+  grid-template-columns: 6rem auto;
+}
+.pontos .linha [role="status"] {
+  grid-column: 1/-1;
+}
+.pontos .qr {
+  justify-items: center;
+  text-align: center;
+  font-size: 0.85rem;
+}
+.pontos .etiqueta {
+  border: 1px dashed var(--muted);
+  padding: 0.5rem;
+  text-align: center;
+  break-inside: avoid;
+}
+.pontos .alerta {
+  color: var(--warn);
+}
+.pontos .salvo {
+  color: #106754;
+}
+@media print {
+  body:has(.imprimindo)
+    .pontos
+    :not(
+      :has(.imprimindo),
+      .imprimindo,
+      .imprimindo .etiqueta,
+      .imprimindo .etiqueta *
+    ) {
+    display: none;
+  }
+  .pontos article {
+    box-shadow: none;
+    border: 0;
+  }
+}
+.pontos .aceite {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.pontos .aceite input[type="checkbox"] {
+  width: 1.3rem;
+  height: 1.3rem;
+  flex: none;
+  accent-color: var(--accent-dark);
+}
+.pontos input[type="file"] {
+  font-size: 0.85rem;
+}
+.pontos button.secundario {
+  background: white;
+  color: var(--accent-dark);
+  border: 1px solid var(--line);
+}
+.uj-par-dupla {
+  display: grid;
+  grid-template-columns: 1fr 7rem;
+  gap: 0.75rem;
+  align-items: end;
+}

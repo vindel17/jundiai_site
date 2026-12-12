@@ -27,6 +27,7 @@ export type DraftMap = Record<string, DraftLine>;
 export type Rascunho = {
   draft: DraftMap;
   delivery: DeliveryOption;
+  ponto?: string;
   /** Nome do arquivo anexado (opcional); upload real fica para depois */
   fotoNome?: string;
   alunoNome: string;
@@ -118,6 +119,7 @@ function lerRascunho(): Rascunho | null {
     const salvo = JSON.parse(raw) as Partial<Rascunho>;
     return {
       draft: draftSanitizado(salvo.draft),
+      ponto: texto(salvo.ponto, 36),
       delivery: salvo.delivery === "retirada" ? "retirada" : "entrega",
       fotoNome: typeof salvo.fotoNome === "string" ? salvo.fotoNome : undefined,
       alunoNome: texto(salvo.alunoNome, 120),
