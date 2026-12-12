@@ -58,17 +58,6 @@ export default async function Pontos({
             </article>
           ))
         )}
-        <section>
-          <h2>Tem um comércio?</h2>
-          <p>
-            Receba R$ 4 por pacote entregue ou 5% da venda indicada pelo seu
-            link e retirada no seu ponto.
-          </p>
-          <Link href="/seja-parceiro">
-            Conhecer a parceria e cadastrar meu comércio
-          </Link>
-          <Link href="/parceiro">Acessar área do parceiro</Link>
-        </section>
         {!erro && (
           <Grade
             saldos={saldos}

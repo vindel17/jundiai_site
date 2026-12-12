@@ -46,8 +46,6 @@ export function SiteFooter() {
           Não somos o site da Prefeitura, da Secretaria de Educação ou das escolas
           municipais de {SITE.city}.
         </p>
-        <Link href="/seja-parceiro" className="w-fit underline underline-offset-2">Seja um ponto parceiro</Link>
-        <Link href="/parceiro" className="w-fit underline underline-offset-2">Área do parceiro</Link>
         <Link href="/privacidade" className="w-fit underline underline-offset-2">
           Política de privacidade
         </Link>

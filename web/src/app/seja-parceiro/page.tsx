@@ -5,6 +5,7 @@ import "./parceria.css";
 
 export const metadata = {
   title: "Seja um ponto parceiro em Jundiaí",
+  robots: { index: false },
   description:
     "Cadastre seu comércio como ponto de retirada e troca de uniformes escolares em Jundiaí.",
 };
@@ -132,6 +133,10 @@ export default function Pagina() {
           [
             "Quais documentos devo separar?",
             "Comprovante de CNPJ, uma foto da fachada e uma do local onde pretende guardar os pacotes. A equipe confere a documentação e a demanda na região.",
+          ],
+          [
+            "Como recebo pelas entregas e indicações?",
+            "Após a aprovação, informe o nome do titular e a chave Pix na área do parceiro. Combine a data do repasse com a equipe. Cada pedido segue apenas uma das duas modalidades de remuneração.",
           ],
           [
             "Quando meu comércio aparece no site?",

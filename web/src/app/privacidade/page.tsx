@@ -47,12 +47,18 @@ export default function PrivacidadePage() {
           <p>
             Para pedidos nos pontos parceiros, registramos WhatsApp, aluno,
             escola, peças, valores, ponto escolhido e movimentações de retirada
-            e troca. Ao abrir um link de parceiro, um cookie identifica a
-            indicação por até 24 horas para calcular a comissão.
+            e troca. Ao abrir um link de parceiro, um cookie registra por até
+            24 horas qual comércio indicou o pedido.
           </p>
 
           <p>
-            No cadastro de parceiros, usamos os dados do responsável e do comércio, comprovante de CNPJ, fotos da fachada e do espaço de guarda para avaliar o atendimento. O responsável e a gestão podem consultar esses arquivos. Registramos os acessos e as decisões da análise. Após a aprovação, solicitamos titular e chave Pix para repasse. Os dados financeiros e as fotos da análise ficam fora da página pública.
+            No cadastro de parceiros, usamos os dados do responsável e do
+            comércio, comprovante de CNPJ, fotos da fachada e do espaço de
+            guarda para avaliar o atendimento. O responsável e a gestão podem
+            consultar esses arquivos. Registramos os acessos e as decisões da
+            análise. Após a aprovação, coletamos dados financeiros e de
+            titularidade para administrar a parceria. Esses dados e as fotos
+            da análise ficam fora da página pública.
           </p>
           <h2>3. Finalidades</h2>
           <ul>
@@ -78,10 +84,10 @@ export default function PrivacidadePage() {
           </p>
 
           <p>
-            Os pontos parceiros consultam números de pedido, situação,
-            quantidade de pacotes e comissões. Os dados de contato da família
-            ficam com a central. Publicamos nome, endereço, horários e amostras
-            dos comércios ativos.
+            Os pontos parceiros consultam o número e a situação de cada pedido,
+            a quantidade de pacotes e se a compra veio pelo link do próprio
+            ponto. Os dados de contato da família ficam com a central.
+            Publicamos nome, endereço, horários e amostras dos comércios ativos.
           </p>
 
           <h2>6. Retenção</h2>
