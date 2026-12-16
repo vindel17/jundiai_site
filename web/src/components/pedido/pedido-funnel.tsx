@@ -25,6 +25,7 @@ type NextAction =
   | { kind: "finish"; label: string };
 
 type Props = {
+  direto: boolean;
   saldos: Record<string, number>;
   pontos: Local[];
   local?: string;
@@ -34,6 +35,7 @@ type Props = {
 
 export function PedidoFunnel({
   provaSocial,
+  direto,
   pontos,
   local,
   saldos,
@@ -165,7 +167,7 @@ export function PedidoFunnel({
           Toque em “Escolher” e depois marque o tamanho.
         </p>
         <PedidoItemList
-          saldos={delivery === "retirada" && pontos.length ? saldos : undefined}
+          saldos={direto || (delivery === "retirada" && pontos.length) ? saldos : undefined}
           draft={draft}
           showSizeWarning={showSizeWarning}
           onToggle={toggleItem}

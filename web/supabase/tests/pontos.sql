@@ -1,4 +1,4 @@
--- Banco de teste vazio após a migração 0022. Não envia mensagens.
+-- Banco de teste vazio após a migração 0023. Não envia mensagens.
 begin;
 do $$
 declare
@@ -124,12 +124,12 @@ begin
  perform operar_ponto('estoque',adm,'',true,'{"sku":"blusa:8","quantidade":2,"anterior":0}');
  pedido:=pedido||jsonb_build_object('venda',gen_random_uuid());
  perform operar_ponto('pedido',mae,'5522',false,pedido);
- perform operar_ponto('pedido',mae,'5522',false,pedido||jsonb_build_object('venda',gen_random_uuid()));
- perform operar_ponto('pagar',adm,'',true,pedido||'{"quantidade":1}');
  begin
-  perform operar_ponto('pagar',adm,'',true,dados||jsonb_build_object('venda',(select id from venda_ponto where estado='pagamento'),'quantidade',1));
-  assert false,'venda além do saldo';
+  perform operar_ponto('pedido',mae,'5522',false,pedido||jsonb_build_object('venda',gen_random_uuid()));
+  assert false,'segunda reserva acima do saldo';
  exception when raise_exception then null; end;
+ perform operar_ponto('pagar',adm,'',true,pedido||'{"quantidade":1}');
+ assert (select saldo=0 and reservado=0 from saldo_central where sku='blusa:8');
  perform operar_ponto('sair',uid_dono,'5511',false,dados);
  assert (select estado='saida' from ponto where id=local_id);
 end $$;

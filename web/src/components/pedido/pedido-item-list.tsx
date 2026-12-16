@@ -113,7 +113,7 @@ export function PedidoItemList({
                     {saldo === undefined
                       ? describeDisponibilidade(disponibilidade)
                       : saldo > 0
-                        ? saldo + " disponíveis na central"
+                        ? saldo + (saldo === 1 ? " disponível na central" : " disponíveis na central")
                         : "Sem estoque. Peça um aviso no resumo."}
                   </p>
                 ) : null}

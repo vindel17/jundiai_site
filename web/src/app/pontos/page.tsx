@@ -22,7 +22,7 @@ export default async function Pontos({
         <span className="uj-kicker">Jundiaí • Atendimento presencial</span>
         <h1>Pontos parceiros</h1>
         <p>
-          Experimente os tamanhos, faça seu pedido com ajuda, retire ou entregue
+          Faça seu pedido com ajuda, retire ou entregue
           peças para troca. A previsão de chegada ao ponto é de 1 dia útil após
           o pagamento. Aguarde o aviso pelo WhatsApp.
         </p>

@@ -23,11 +23,13 @@ export default async function PedidoResumoPage() {
     } = await supabase.auth.getUser();
     logado = Boolean(user);
   }
-  const { pontos, saldos } = await rede();
+  const { pontos, saldos, direto, erro } = await rede();
   return (
     <PedidoResumo
       venda={crypto.randomUUID()}
       pontos={pontos}
+      direto={direto}
+      falhaEstoque={erro}
       saldos={saldos}
       logado={logado}
       convite={convite && !logado}

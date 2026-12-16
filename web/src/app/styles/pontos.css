@@ -172,3 +172,16 @@ main.pontos {
   gap: 0.75rem;
   align-items: end;
 }
+
+.prazo-estoque {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .7rem;
+  background: #edf5ff;
+  border-radius: .85rem;
+  padding: .85rem;
+  color: #164279;
+}
+.prazo-estoque strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.prazo-estoque span { flex: 1 1 10rem; font-size: .85rem; }

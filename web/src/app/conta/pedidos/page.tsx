@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { Prazo } from "@/app/pontos/prazo";
 import { Formulario } from "@/app/pontos/controles";
 import { Seletor } from "@/app/pontos/retirada";
 import { rede, usuario } from "@/lib/pontos/dados";
@@ -11,7 +13,7 @@ import { situacoes, type Linha } from "@/lib/pontos/regras";
 
 export default async function Pedidos() {
   const user = await usuario("/conta/pedidos");
-  const { pontos, erro } = await rede();
+  const { pontos, erro, agora } = await rede();
   if (!adminConfigurado() || erro)
     return <p>Consulta de pedidos indisponível no momento.</p>;
   const db = createSupabaseAdminClient();
@@ -28,7 +30,7 @@ export default async function Pedidos() {
     .order("criado", { ascending: false })
     .throwOnError();
   const ids = [
-    ...new Set([...vendas.map((v) => v.ponto), ...trocas.map((t) => t.ponto)]),
+    ...new Set([...vendas.map((v) => v.ponto), ...trocas.map((t) => t.ponto)].filter(Boolean)),
   ];
   const locais = ids.length
     ? (
@@ -43,57 +45,57 @@ export default async function Pedidos() {
     <main className="pontos">
       <h1>Pedidos, retiradas e trocas</h1>
       {!vendas.length && (
-        <p>Você ainda não fez pedidos para retirada.</p>
+        <p>Você ainda não tem pedidos.</p>
       )}
       {vendas.map((v) => {
         const p = locais.find((p) => p.id === v.ponto);
         const t = trocas.find((t) => t.venda === v.id);
         const destino = locais.find((p) => p.id === t?.ponto);
         const aberto = t && ["solicitada", "recebida"].includes(t.estado);
+        const local = p?.nome ?? (v.canal === "casa" ? "Entrega em casa" : "Retirada na loja");
         const wa = getWhatsAppUrl(
-          "Quero combinar o pagamento do pedido #" +
-            v.id +
-            " para retirar em " +
-            p?.nome + ". Total " + formatBRL(v.total),
+          "Quero combinar o pagamento do pedido #" + v.id + " · " + local + ". Total " + formatBRL(v.total),
+        );
+        const pagar = (
+          <>
+            <p>Combine o pagamento com a central. Se já pagou, informe a equipe imediatamente e não pague novamente.</p>
+            {wa !== "#" ? (
+              <a className="principal" href={wa}>Combinar pagamento no WhatsApp</a>
+            ) : <p>Contato pelo WhatsApp indisponível no momento.</p>}
+            <Formulario acao="cancelar" rotulo="Cancelar pedido"
+              campos={{ venda: v.id, ...(v.ponto ? { ponto: v.ponto } : {}) }}
+              confirmar="Cancelar o pedido e liberar as peças?" />
+          </>
         );
         return (
           <article key={v.id}>
             <small>
               #{v.id.slice(0, 8)} ·{" "}
-              {situacoes[v.estado as keyof typeof situacoes]}
+              {v.expirou_em ? "Prazo expirado" : v.estado === "pagamento" && v.conferencia_em
+                ? "Pagamento em conferência" : situacoes[v.estado as keyof typeof situacoes]}
             </small>
-            <h2>{p?.nome}</h2>
-            <p>
-              {p?.endereco} · {p?.bairro} · {p?.horario}
-            </p>
+            <h2>{local}</h2>
+            {p && <p>{p.endereco} · {p.bairro} · {p.horario}</p>}
             {v.itens.map((l: Linha) => (
               <p key={l.sku}>
                 {l.qty} × {l.nome} · Tam. {l.tamanho}
               </p>
             ))}
             <strong>Total do pedido · {formatBRL(v.total)}</strong>
-            {v.estado === "pagamento" && (
+            {v.expirou_em && (
               <>
-                <p>
-                  Pedido registrado. Combine o pagamento com a central para
-                  confirmar o estoque e iniciar a separação.
-                </p>
-                {wa !== "#" ? (
-                  <a className="principal" href={wa}>
-                    Combinar pagamento no WhatsApp
-                  </a>
-                ) : (
-                  <p>Contato pelo WhatsApp indisponível no momento.</p>
-                )}
-                <Formulario
-                  acao="cancelar"
-                  rotulo="Cancelar pedido"
-                  campos={{ ponto: v.ponto, venda: v.id }}
-                  confirmar="Cancelar este pedido?"
-                />
+                <p>O prazo de 30 minutos terminou e as peças foram liberadas. Se já pagou, fale com a equipe antes de refazer o pedido.</p>
+                {wa !== "#" && <a href={getWhatsAppUrl("Preciso conferir o pagamento do pedido #" + v.id)}>Conferir com a equipe</a>}
+                <Link href={v.reserva_id ? "/conta" : "/comprar"}>Consultar disponibilidade</Link>
               </>
             )}
-            {v.estado === "rota" && (
+            {v.estado === "pagamento" && (v.conferencia_em ? (
+              <p>A equipe está conferindo o pagamento. As peças continuam reservadas.</p>
+            ) : v.expira_em ? (
+              <Prazo fim={v.expira_em} servidor={agora}>{pagar}</Prazo>
+            ) : pagar)}
+            {v.estado === "rota" && !p && <p>Pagamento confirmado. Combine a entrega ou retirada com a equipe.</p>}
+            {v.estado === "rota" && p && (
               <p>
                 Previsão de 1 dia útil após o pagamento. Aguarde o WhatsApp
                 antes de ir ao ponto.
@@ -124,7 +126,10 @@ export default async function Pedidos() {
                 />
               </>
             )}
-            {v.estado === "entregue" && !aberto && (
+            {v.estado === "entregue" && !p && wa !== "#" && (
+              <a href={getWhatsAppUrl("Preciso de ajuda com a troca do pedido #" + v.id)}>Solicitar troca com a central</a>
+            )}
+            {v.estado === "entregue" && p && !aberto && (
               <details>
                 <summary>Solicitar troca</summary>
                 <p>

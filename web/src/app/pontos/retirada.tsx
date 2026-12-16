@@ -53,6 +53,8 @@ export function Retirada({
   mudar,
   logado,
   revisado = false,
+  canal,
+  reservaId,
   venda,
 }: {
   pedido: PedidoState;
@@ -62,11 +64,14 @@ export function Retirada({
   mudar: (id: string) => void;
   logado: boolean;
   revisado?: boolean;
+  canal: "casa" | "loja" | "ponto";
+  reservaId?: string;
   venda: string;
 }) {
   const [mostrarErro, setMostrarErro] = useState(false);
   const erro = validatePedido(pedido);
-  if (!pontos.length)
+  const noPonto = canal === "ponto";
+  if (noPonto && !pontos.length)
     return (
       <p>
         Não há pontos disponíveis agora.{" "}
@@ -79,19 +84,19 @@ export function Retirada({
   return (
     <div className="pontos">
       <section>
-        <h2>Retirada no ponto</h2>
-        {!revisado && <Seletor pontos={pontos} valor={local} onChange={mudar} />}
-        <p>
+        <h2>{noPonto ? "Retirada no ponto" : "Reserva das peças"}</h2>
+        {noPonto && !revisado && <Seletor pontos={pontos} valor={local} onChange={mudar} />}
+        {noPonto && <p>
           Previsão de 1 dia útil após o pagamento. Avisaremos pelo WhatsApp
           quando tudo chegar.
-        </p>
+        </p>}
         {faltas.map((l) => {
           const saldo = saldos[l.itemId + ":" + l.tamanho] ?? 0;
           return (
             <div key={l.itemId}>
               <p>
                 {getCatalogItem(l.itemId)?.name} · Tam. {l.tamanho} ·{" "}
-                {saldo ? saldo + " disponíveis" : "Sem estoque"}
+                {saldo ? saldo + (saldo === 1 ? " disponível" : " disponíveis") : "Sem estoque"}
               </p>
               {!saldo && logado && (
                 <Formulario
@@ -113,22 +118,24 @@ export function Retirada({
           </Link>
         ) : (
           !faltas.length &&
-          pontos.some((p) => p.id === local) && (
+          (!noPonto || pontos.some((p) => p.id === local)) && (
             <>
               <p>
-                Registre o pedido e combine o pagamento com a central pelo
-                WhatsApp. O estoque é confirmado no pagamento.
+                Ao confirmar, as peças ficam reservadas por <strong>30 minutos</strong>.
+                Fale com a equipe pelo WhatsApp para combinar o pagamento dentro do prazo.
               </p>
               {erro ? (
                 <button onClick={() => setMostrarErro(true)}>
-                  Registrar pedido
+                  Confirmar e reservar por 30 min
                 </button>
               ) : (
                 <Formulario
                   acao="pedido"
-                  rotulo="Registrar pedido"
+                  rotulo="Confirmar e reservar por 30 min"
                   campos={{
-                    ponto: local!,
+                    canal,
+                    ...(noPonto ? { ponto: local! } : {}),
+                    ...(reservaId ? { reservaId } : {}),
                     venda,
                     aluno: pedido.alunoNome,
                     escola: pedido.escola,

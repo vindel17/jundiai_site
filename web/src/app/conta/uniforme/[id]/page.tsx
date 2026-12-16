@@ -17,7 +17,7 @@ export default async function Uniforme({ params }: { params: Promise<{ id: strin
   const reserva = reservasAtivas(linhas).find((linha) => linha.id === id);
   if (!reserva) notFound();
 
-  const { pontos, saldos } = await rede();
+  const { pontos, saldos, direto, erro } = await rede();
   const { aluno, escola, kit, tamanhos, entrega } = reserva;
   return (
     <Revisao
@@ -25,6 +25,8 @@ export default async function Uniforme({ params }: { params: Promise<{ id: strin
       reserva={{ id, aluno, escola, kit, tamanhos, entrega }}
       liberado={comprasAbertas()}
       pontos={pontos}
+      direto={direto}
+      falhaEstoque={erro}
       saldos={saldos}
       venda={crypto.randomUUID()}
     />

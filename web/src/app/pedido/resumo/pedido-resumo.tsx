@@ -19,12 +19,16 @@ import {
 import { trackEvent } from "@/lib/utm";
 
 export function PedidoResumo({
+  direto,
+  falhaEstoque,
   convite,
   pontos,
   saldos,
   logado,
   venda,
 }: {
+  direto: boolean;
+  falhaEstoque: boolean;
   convite?: boolean;
   pontos: Local[];
   saldos: Saldos;
@@ -127,8 +131,11 @@ export function PedidoResumo({
         </p>
       ) : null}
 
-      {noPonto ? (
+      {falhaEstoque ? (
+        <p role="alert">Não foi possível consultar o estoque. Atualize a página antes de confirmar.</p>
+      ) : noPonto || direto ? (
         <Retirada
+          canal={noPonto ? "ponto" : pedido.delivery === "entrega" ? "casa" : "loja"}
           pedido={pedido}
           pontos={pontos}
           saldos={saldos}

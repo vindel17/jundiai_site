@@ -14,13 +14,15 @@ import { COMPRAS_VOUCHER_LABEL } from "@/lib/voucher/fatos";
 
 type Props = {
   reserva: Pick<ReservaLinha, "id" | "aluno" | "escola" | "tamanhos" | "kit" | "entrega">;
+  direto: boolean;
+  falhaEstoque: boolean;
   liberado: boolean;
   pontos: Local[];
   saldos: Saldos;
   venda: string;
 };
 
-export function Revisao({ reserva, pontos, saldos, liberado, venda }: Props) {
+export function Revisao({ reserva, direto, falhaEstoque, pontos, saldos, liberado, venda }: Props) {
   const { aluno, escola, kit } = reserva;
   const [tamanhos, definir] = useState(reserva.tamanhos);
   const [receber, escolher] = useState<Recebimento>(reserva.entrega ?? "casa");
@@ -106,8 +108,10 @@ export function Revisao({ reserva, pontos, saldos, liberado, venda }: Props) {
               <h2>Prévia do pedido</h2>
               <p>As compras com o voucher começam em {COMPRAS_VOUCHER_LABEL}. Volte à sua conta nessa data para confirmar. Nenhum pedido foi enviado.</p>
             </section>
-          ) : receber === "ponto" ? (
-            <Retirada pedido={pedido} pontos={pontos} saldos={saldos} local={local}
+          ) : falhaEstoque ? (
+            <p role="alert">Estoque indisponível. Atualize a página antes de confirmar.</p>
+          ) : receber === "ponto" || direto ? (
+            <Retirada canal={receber} reservaId={reserva.id} pedido={pedido} pontos={pontos} saldos={saldos} local={local}
               mudar={selecionar} venda={venda} logado revisado />
           ) : (
             <>

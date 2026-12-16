@@ -6,10 +6,12 @@ import type { Saldos } from "@/lib/pontos/regras";
 export function Grade({
   saldos,
   gestao = false,
+  reservados = {},
   avisos,
 }: {
   saldos: Saldos;
   gestao?: boolean;
+  reservados?: Saldos;
   avisos?: "entrar" | "ativo";
 }) {
   return (
@@ -17,7 +19,7 @@ export function Grade({
       <h2>Estoque central</h2>
       <p>
         {gestao
-          ? "Informe o saldo disponível para venda. As amostras ficam fora deste saldo."
+          ? "Informe o estoque físico por tamanho, incluindo as peças reservadas. Deixe de fora amostras e pedidos já pagos."
           : "Escolha uma peça para conferir os tamanhos disponíveis."}
       </p>
       {CATALOGO.map((item) => (
@@ -25,24 +27,27 @@ export function Grade({
           <summary>{item.name}</summary>
           {TAMANHOS.map((tamanho) => {
             const saldo = saldos[item.id + ":" + tamanho] ?? 0;
+            const reservado = reservados[item.id + ":" + tamanho] ?? 0;
+            const fisico = saldo + reservado;
             const campos = { itemId: item.id, tamanho };
             return (
               <div className="linha" key={tamanho}>
                 <b>Tam. {tamanho}</b>
+                {gestao && <span>{saldo} {saldo === 1 ? "livre" : "livres"} · {reservado} {reservado === 1 ? "reservada" : "reservadas"}</span>}
                 {gestao ? (
                   <Formulario
                     acao="estoque"
-                    campos={{ ...campos, anterior: saldo }}
+                    campos={{ ...campos, anterior: fisico }}
                     rotulo="Salvar"
-                    key={saldo}
+                    key={fisico}
                   >
                     <input
-                      aria-label={"Saldo tamanho " + tamanho}
+                      aria-label={"Estoque físico de " + item.name + " tamanho " + tamanho}
                       name="quantidade"
                       type="number"
-                      min="0"
+                      min={reservado}
                       required
-                      defaultValue={saldo}
+                      defaultValue={fisico}
                     />
                   </Formulario>
                 ) : saldo > 0 ? (

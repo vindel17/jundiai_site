@@ -5,6 +5,7 @@ import { getCatalogItem, TAMANHOS } from "@/data/catalogo";
 const id = z.uuid();
 const ponto = z.object({ ponto: id });
 const venda = ponto.extend({ venda: id });
+const pagamento = z.object({ venda: id, ponto: id.optional() });
 const campo = z
   .string()
   .trim()
@@ -51,8 +52,13 @@ export const operacoes = {
   ativar: ponto.extend({ amostras: campo.max(500) }),
   sair: ponto,
   encerrar: ponto,
-  pedido: venda
+  abrir_estoque: z.object({}),
+  conferir: pagamento,
+  finalizar_direto: z.object({ venda: id }),
+  pedido: pagamento
     .extend({
+      reservaId: id.optional(),
+      canal: z.enum(["ponto", "loja", "casa"]).default("ponto"),
       aluno: campo.min(1),
       escola: campo,
       itens: z
@@ -68,12 +74,13 @@ export const operacoes = {
         })
         .pipe(itens),
     })
+    .refine(x => (x.canal === "ponto") === !!x.ponto, "Confira a forma de recebimento.")
     .transform((x) => ({
       ...x,
       total: x.itens.reduce((a, i) => a + i.qty * i.preco, 0),
     })),
-  pagar: venda.extend({ quantidade: z.coerce.number().int().min(1).max(100) }),
-  cancelar: venda,
+  pagar: pagamento.extend({ quantidade: z.coerce.number().int().min(1).max(100) }),
+  cancelar: pagamento,
   desistir: venda,
   concluir: venda,
   trocar: venda.extend({ descricao: campo }),

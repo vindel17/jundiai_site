@@ -1,4 +1,8 @@
 "use server";
+import { comprasAbertas } from "@/lib/reserva/pedido";
+import { listarReservasDoTelefone, reservasAtivas } from "@/lib/reserva/consultas";
+import { pecasDoKit } from "@/lib/reserva/kit";
+import { FRETE_KIT_INCOMPLETO_CENTAVOS } from "@/lib/reserva/entrega";
 import { veioDoPonto } from "@/lib/pontos/indicacao";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -17,6 +21,8 @@ export async function executar(acao: Acao, _: string, form: FormData) {
   } = await (await createSupabaseServerClient()).auth.getUser();
   if (!user) return "Entre novamente para continuar.";
   const gestor = perfisDoUsuario(user).includes("admin");
+  if (!gestor && ["abrir_estoque", "estoque", "conferir", "pagar", "finalizar_direto"].includes(acao))
+    return "Acesso restrito à gestão.";
   if (
     !user.phone_confirmed_at &&
     !(
@@ -29,6 +35,9 @@ export async function executar(acao: Acao, _: string, form: FormData) {
         "estoque",
         "reenviar",
         "pagar",
+        "abrir_estoque",
+        "conferir",
+        "finalizar_direto",
         "cancelar",
         "concluir",
         "desistir",
@@ -47,15 +56,33 @@ export async function executar(acao: Acao, _: string, form: FormData) {
     return "Confira os dados, tamanhos e códigos informados.";
   const dados = validado.data;
   const jar = await cookies();
-  if (acao === "pedido" && "ponto" in dados) {
-    Object.assign(dados, {
-      indicada: veioDoPonto(dados.ponto, jar.get("uj_parceiro")?.value),
+  const db = createSupabaseAdminClient();
+  if (acao === "pedido") {
+    const pedido = dados as ReturnType<typeof operacoes.pedido.parse>;
+    if (!user.phone || !user.phone_confirmed_at) return "Confirme seu WhatsApp.";
+    if (pedido.reservaId) {
+      if (!comprasAbertas()) return "As compras com o voucher ainda não começaram.";
+      const { linhas } = await listarReservasDoTelefone(user.phone);
+      const base = reservasAtivas(linhas).find(r => r.id === pedido.reservaId);
+      if (!base) return "Reserva indisponível. Volte à sua conta.";
+      pedido.aluno = base.aluno;
+      pedido.escola = base.escola;
+      const completo = pecasDoKit(base.kit).every(p =>
+        pedido.itens.some(i => i.sku === p.catalogoId + ":" + i.tamanho && i.qty >= p.quantidade));
+      if (pedido.canal === "casa" && !completo) {
+        pedido.total += FRETE_KIT_INCOMPLETO_CENTAVOS;
+        Object.assign(pedido, { frete: FRETE_KIT_INCOMPLETO_CENTAVOS });
+      }
+    }
+    if (pedido.ponto) Object.assign(pedido, {
+      indicada: veioDoPonto(pedido.ponto, jar.get("uj_parceiro")?.value),
     });
+    if ((await db.rpc("expirar_estoque")).error) return "Estoque indisponível. Tente novamente.";
   }
   if (acao === "reenviar") {
     if (!gestor) return "Acesso restrito.";
   } else {
-    const { error } = await createSupabaseAdminClient().rpc("operar_ponto", {
+    const { error } = await db.rpc("operar_ponto", {
       acao,
       uid_atual: user.id,
       fone: user.phone?.replace(/\D/g, "") ?? "",
@@ -63,7 +90,10 @@ export async function executar(acao: Acao, _: string, form: FormData) {
       dados,
     });
     if (error) {
-      if (error.code === "P0001") return error.message;
+      if (error.code === "P0001") {
+        if (["pedido","pagar","conferir","estoque"].includes(acao)) refresh();
+        return error.message;
+      }
       if (error.code === "23505" && acao === "atendente")
         return "Esse número já está associado a uma equipe.";
       if (error.code === "23505" && ["enviar", "revisao"].includes(acao))
@@ -80,7 +110,7 @@ export async function executar(acao: Acao, _: string, form: FormData) {
   if (["decidir", "preparar", "encerrar", "reenviar"].includes(acao))
     await enviarCadastros().catch(() => false);
   if (acao === "pedido") {
-    jar.delete("uj_parceiro");
+    if ("ponto" in dados && dados.ponto) jar.delete("uj_parceiro");
     redirect("/conta/pedidos");
   }
   if (["entrada", "estoque", "reenviar"].includes(acao)) {

@@ -1,3 +1,4 @@
+import { Pagamento } from "./pagamento";
 import { Analise } from "./analise";
 import { estados, type Parceiro } from "@/lib/pontos/jornada";
 import { contarReservasPorEscola } from "@/lib/reserva/cobertura-consulta";
@@ -17,12 +18,12 @@ export default async function Gestao() {
   const acesso = await acessoMetricas("/equipe/pontos");
   if (!acesso.ok)
     return <NegadoAdmin titulo="Pontos parceiros" aviso={acesso.aviso} />;
-  const { saldos, erro } = await rede();
+  const { saldos, reservados, direto, erro, agora } = await rede();
   if (!adminConfigurado() || erro)
     return (
       <NegadoAdmin
         titulo="Pontos parceiros"
-        aviso="Confira a chave de serviço do Supabase e as migrações 0021 e 0022."
+        aviso="Confira a chave de serviço do Supabase e as migrações até 0023."
       />
     );
   const db = createSupabaseAdminClient();
@@ -67,7 +68,7 @@ export default async function Gestao() {
         db
           .from("venda_ponto")
           .select(
-            "id,ponto,criado,estado,total,aluno,escola,telefone,itens,indicada,comissao,pacotes,recebidos",
+            "id,ponto,criado,estado,total,aluno,escola,telefone,itens,indicada,comissao,pacotes,recebidos,canal,frete,expira_em,conferencia_em,expirou_em",
           )
           .order("criado", { ascending: false })
           .order("id")
@@ -85,12 +86,20 @@ export default async function Gestao() {
         .is("enviado", null)
         .throwOnError(),
     ]);
+  const diretas = vendas.filter(v => !v.ponto);
+  const pendentes = vendas.filter(v => v.estado === "pagamento");
+  const somar = (q: Record<string, number>) => Object.values(q).reduce((s, n) => s + n, 0);
+  function situacaoVenda(v: typeof vendas[number]) {
+    if (v.expirou_em) return "Prazo expirado";
+    if (v.estado === "pagamento" && v.conferencia_em) return "Em conferência";
+    return situacoes[v.estado as keyof typeof situacoes];
+  }
   const fila = (pontos as Parceiro[]).filter((p) =>
     ["saida", "cadastro", "preparo"].includes(p.estado),
   );
   return (
     <main className="pontos" id="conteudo">
-      <h1>Pontos parceiros</h1>
+      <h1>Estoque, pedidos e pontos</h1>
       <NavAdmin atual="/equipe/pontos" />
       <section>
         <h2>Acompanhamento · {fila.length}</h2>
@@ -144,7 +153,35 @@ export default async function Gestao() {
           sucesso="Lote processado. Confira as pendências."
         />
       </section>
-      <Grade saldos={saldos} gestao />
+      <section>
+        <h2>Estoque e reservas</h2>
+        <b>{somar(saldos) + somar(reservados)} peças em estoque · {somar(reservados)} reservadas · {somar(saldos)} livres</b>
+        <p>{pendentes.length} pedidos aguardando pagamento, incluindo {pendentes.filter(v => v.conferencia_em).length} em conferência.</p>
+        {direto ? <p>Reservas ativas para entrega em casa e retirada na loja.</p> : (
+          <>
+            <p>Lance e confira o estoque físico antes de ativar. Tamanhos sem saldo ficarão indisponíveis para compra.</p>
+            <Formulario acao="abrir_estoque" rotulo="Ativar reservas para entrega e loja"
+              confirmar="Todo o estoque inicial foi conferido? A ativação vale para todas as peças." />
+          </>
+        )}
+        <p>O prazo é de 30 minutos. Antes de cobrar, inicie a conferência para garantir as peças até a confirmação ou o cancelamento.</p>
+      </section>
+      <Grade saldos={saldos} reservados={reservados} gestao />
+      <section>
+        <h2>Entrega em casa e retirada na loja</h2>
+        {!diretas.length && <p>Nenhum pedido registrado.</p>}
+        {diretas.map(v => (
+          <details key={v.id}>
+            <summary>#{v.id.slice(0, 8)} · {v.canal === "casa" ? "Casa" : "Loja"} · {situacaoVenda(v)} · {formatBRL(v.total)}</summary>
+            <p>{v.aluno} · {v.escola} · +{v.telefone}</p>
+            {v.itens.map((i: Linha) => <p key={i.sku}>{i.qty} × {i.nome} · Tam. {i.tamanho}</p>)}
+            {!!v.frete && <p>Frete incluído · {formatBRL(v.frete)}</p>}
+            {v.estado === "pagamento" && <Pagamento venda={v} agora={agora} />}
+            {v.estado === "rota" && <Formulario acao="finalizar_direto" campos={{ venda: v.id }}
+              rotulo="Concluir entrega" confirmar="A família já recebeu o pedido?" />}
+          </details>
+        ))}
+      </section>
       <h2>Comércios e pedidos</h2>
       {!pontos.length && <p>Ainda não há cadastros.</p>}
       {(pontos as Parceiro[]).map((p) => {
@@ -227,7 +264,7 @@ export default async function Gestao() {
               <details key={v.id}>
                 <summary>
                   #{v.id.slice(0, 8)} ·{" "}
-                  {situacoes[v.estado as keyof typeof situacoes]} ·{" "}
+                  {situacaoVenda(v)} ·{" "}
                   {formatBRL(v.total)}
                 </summary>
                 <p>
@@ -242,34 +279,7 @@ export default async function Gestao() {
                   {v.indicada ? "Link do ponto · 5%" : "Site · R$ 4 por pacote"}{" "}
                   · Crédito {formatBRL(v.comissao)}
                 </p>
-                {v.estado === "pagamento" && (
-                  <>
-                    <Formulario
-                      acao="pagar"
-                      campos={{ venda: v.id, ponto: p.id }}
-                      rotulo="Confirmar pagamento e gerar etiquetas"
-                      confirmar="Pagamento conferido e quantidade de pacotes correta?"
-                    >
-                      <label>
-                        Pacotes
-                        <input
-                          name="quantidade"
-                          type="number"
-                          min={1}
-                          max={100}
-                          defaultValue={1}
-                          required
-                        />
-                      </label>
-                    </Formulario>
-                    <Formulario
-                      acao="cancelar"
-                      campos={{ venda: v.id, ponto: p.id }}
-                      rotulo="Cancelar pedido"
-                      confirmar="Cancelar este pedido?"
-                    />
-                  </>
-                )}
+                {v.estado === "pagamento" && <Pagamento venda={v} agora={agora} />}
                 {v.estado === "rota" && <Imprimir />}
                 {v.estado === "rota" &&
                   v.pacotes.map((q: string, i: number) => (

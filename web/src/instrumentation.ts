@@ -102,6 +102,17 @@ function checagens(): Checagem[] {
 }
 
 export function register() {
+  // A validade independe da fila de WhatsApp. Consultas e novos pedidos também liberam vencidos.
+  if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NEXT_PHASE !== "phase-production-build") {
+    setInterval(async () => {
+      try {
+        const { adminConfigurado, createSupabaseAdminClient } = await import("./lib/supabase/admin");
+        if (adminConfigurado()) await createSupabaseAdminClient().rpc("expirar_estoque").throwOnError();
+      } catch {
+        console.warn("[estoque] Falha ao liberar reservas vencidas.");
+      }
+    }, 60000).unref();
+  }
   if (process.env.NEXT_RUNTIME === "nodejs" && process.env.PONTOS_FILA_ATIVA === "1" && process.env.NEXT_PHASE !== "phase-production-build") {
     setInterval(async () => {
       try {

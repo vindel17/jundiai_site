@@ -20,19 +20,26 @@ export async function usuario(destino: string) {
 export async function rede() {
   const pontos: Local[] = [];
   const saldos: Saldos = {};
-  if (!adminConfigurado()) return { pontos, saldos, erro: true };
+  const reservados: Saldos = {};
+  const falha = { pontos, saldos, reservados, direto: false, erro: true, agora: Date.now() };
+  if (!adminConfigurado()) return falha;
   const db = createSupabaseAdminClient();
-  const [lista, estoque] = await Promise.all([
+  if ((await db.rpc("expirar_estoque")).error) return falha;
+  const [lista, estoque, config] = await Promise.all([
     db
       .from("ponto")
       .select("id,nome,bairro,endereco,horario,amostras")
       .eq("estado", "ativo")
       .order("bairro"),
-    db.from("saldo_central").select("sku,saldo"),
+    db.from("saldo_central").select("sku,saldo,reservado"),
+    db.from("config_estoque").select("ativo").single(),
   ]);
-  if (lista.error || estoque.error) return { pontos, saldos, erro: true };
-  for (const r of estoque.data) saldos[r.sku] = r.saldo;
-  return { pontos: lista.data, saldos, erro: false };
+  if (lista.error || estoque.error || config.error) return falha;
+  for (const r of estoque.data) {
+    saldos[r.sku] = r.saldo;
+    reservados[r.sku] = r.reservado;
+  }
+  return { pontos: lista.data, saldos, reservados, direto: !!config.data.ativo, erro: false, agora: Date.now() };
 }
 
 // O PostgREST limita cada resposta. Um recorte alteraria o total das comissões.

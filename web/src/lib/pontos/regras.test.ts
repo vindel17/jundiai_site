@@ -11,14 +11,31 @@ const pedido = {
   total: 1,
   indicada: true,
 };
-describe("Pedidos no ponto", () => {
+describe("Pedidos com reserva de estoque", () => {
   it("calcula preços pelo catálogo sem aceitar atribuição do cliente", () => {
     const r = operacoes.pedido.parse({
       ...pedido,
       itens: JSON.stringify([item]),
     });
     expect(r.total).toBe(19430);
+    expect(r.canal).toBe("ponto");
     expect(r).not.toHaveProperty("indicada");
+  });
+  it.each(["loja", "casa"])("reserva para %s sem aceitar ponto, prazo ou frete do cliente", (canal) => {
+    const dados = { ...pedido, canal, itens: JSON.stringify([item]) };
+    expect(operacoes.pedido.safeParse(dados).success).toBe(false);
+    const r = operacoes.pedido.parse({
+      ...dados, ponto: undefined, expira_em: "2099-09-01", frete: 10,
+    });
+    expect(r).toMatchObject({ canal, total: 19430 });
+    expect(r).not.toHaveProperty("expira_em");
+    expect(r).not.toHaveProperty("frete");
+    expect(r).not.toHaveProperty("indicada");
+  });
+  it("exige um ponto válido na retirada pelo parceiro", () => {
+    expect(operacoes.pedido.safeParse({
+      ...pedido, ponto: undefined, itens: JSON.stringify([item]),
+    }).success).toBe(false);
   });
   it("rejeita variações inválidas, repetidas e quantidades negativas", () => {
     for (const itens of [

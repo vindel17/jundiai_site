@@ -22,7 +22,7 @@ export default async function ComprarPage({
   searchParams: Promise<{ local?: string; itens?: string }>;
 }) {
   const { local, itens } = await searchParams;
-  const { pontos, saldos } = await rede();
+  const { pontos, saldos, direto } = await rede();
   const [avaliacoes, resumos] = await Promise.all([
     listarAvaliacoesPublicas(),
     listarResumosAvaliacao(),
@@ -32,6 +32,7 @@ export default async function ComprarPage({
   return (
     <PedidoFunnel
       selecao={lerSelecao(itens)}
+      direto={direto}
       saldos={saldos}
       pontos={pontos}
       local={pontos.find((p) => p.id === local)?.id}
