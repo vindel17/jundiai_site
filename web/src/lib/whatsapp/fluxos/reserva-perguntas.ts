@@ -3,7 +3,7 @@
  * Quem volta à conversa recebe a mesma pergunta do passo em que parou.
  */
 
-import { freteKitIncompleto, rotuloEntrega } from "@/lib/reserva/entrega";
+import { regraDoFrete, rotuloEntrega } from "@/lib/reserva/entrega";
 import { fotoDaPeca, fotoDoKit } from "@/lib/reserva/fotos";
 import {
   TAMANHOS_KIT,
@@ -179,7 +179,7 @@ export async function enviarPerguntaEntrega(waId: string, completo: boolean) {
       "",
       completo
         ? "O kit completo tem entrega grátis em casa."
-        : `Sem alguma peça do kit, a entrega em casa custa ${freteKitIncompleto()}. O kit completo tem entrega grátis.`,
+        : regraDoFrete(),
       "",
       "É só uma preferência: dá para mudar depois.",
     ].join("\n"),

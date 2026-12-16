@@ -2,47 +2,21 @@
 
 import { Retirada } from "@/app/pontos/retirada";
 import type { Local, Saldos } from "@/lib/pontos/regras";
-import Image from "next/image";
+import { ResumoPecas } from "@/components/pedido/resumo-pecas";
 import Link from "next/link";
 import { useState, type MouseEvent } from "react";
 import { AlunoStep } from "@/components/pedido/pedido-steps";
 import { usePedidoRascunho } from "@/components/pedido/use-pedido-rascunho";
 import { WaIcon } from "@/components/site-topbar";
-import { formatBRL, getCatalogItem } from "@/data/catalogo";
 import { registrarCompra } from "@/app/conta/indicacao-acoes";
 import { getWhatsAppUrl } from "@/lib/constants";
 import { pedidoDoRascunho } from "@/lib/pedido-rascunho";
 import {
   buildWhatsAppPedidoMessage,
   calcTotalCents,
-  splitLines,
   validatePedido,
-  type PedidoLine,
 } from "@/lib/pedido-state";
 import { trackEvent } from "@/lib/utm";
-
-function ResumoLine({ line }: { line: PedidoLine }) {
-  const item = getCatalogItem(line.itemId);
-  const subtotal = item ? item.priceCents * line.qty : 0;
-
-  return (
-    <li>
-      {item ? (
-        <span className="uj-resumo-thumb">
-          <Image src={item.image} alt={item.name} width={180} height={135} />
-        </span>
-      ) : null}
-      <span className="uj-resumo-item">
-        {item?.name ?? line.itemId}
-        <span>
-          Tamanho {line.tamanho} · {line.qty}{" "}
-          {line.qty === 1 ? "unidade" : "unidades"}
-        </span>
-      </span>
-      <strong>{line.aguardando ? "Fila de aviso" : formatBRL(subtotal)}</strong>
-    </li>
-  );
-}
 
 export function PedidoResumo({
   convite,
@@ -78,7 +52,6 @@ export function PedidoResumo({
   }
 
   const total = calcTotalCents(pedido.lines);
-  const { comprando, aguardando } = splitLines(pedido.lines);
   const noPonto =
     pedido.delivery === "retirada" && (pontos.length > 0 || !!rascunho.ponto);
   const deliveryLabel = noPonto
@@ -124,32 +97,7 @@ export function PedidoResumo({
           ) : null}
         </div>
 
-        <ul className="uj-resumo-list">
-          {comprando.map((line) => (
-            <ResumoLine key={`${line.itemId}-${line.tamanho}`} line={line} />
-          ))}
-        </ul>
-
-        <div className="uj-resumo-total">
-          <span>Total</span>
-          <span>{formatBRL(total)}</span>
-        </div>
-
-        {aguardando.length > 0 ? (
-          <>
-            <p className="uj-waiting-title">
-              Avisamos você quando estes tamanhos chegarem
-            </p>
-            <ul className="uj-resumo-list">
-              {aguardando.map((line) => (
-                <ResumoLine
-                  key={`espera-${line.itemId}-${line.tamanho}`}
-                  line={line}
-                />
-              ))}
-            </ul>
-          </>
-        ) : null}
+        <ResumoPecas linhas={pedido.lines} />
       </div>
 
       <section className="uj-section" id="fechamento" style={{ padding: 0 }}>

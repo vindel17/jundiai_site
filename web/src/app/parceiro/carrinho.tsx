@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { CATALOGO, TAMANHOS, formatBRL } from "@/data/catalogo";
+import { CATALOGO, TAMANHOS } from "@/data/catalogo";
 import { QR } from "../pontos/controles";
 import type { Saldos } from "@/lib/pontos/regras";
 export function Carrinho({ link, saldos }: { link: string; saldos: Saldos }) {
@@ -43,7 +43,7 @@ export function Carrinho({ link, saldos }: { link: string; saldos: Saldos }) {
         {CATALOGO.map((i) => (
           <div key={i.id} className="uj-par-dupla">
             <label>
-              {i.name} · {formatBRL(i.priceCents)}
+              {i.name}
               <select name={i.id}>
                 <option value="">Não incluir</option>
                 {TAMANHOS.map((t) => (

@@ -10,6 +10,7 @@ import { siteUrl } from "@/lib/config-publica";
 import { urlIndicacao } from "@/lib/indicacao/regras";
 import { listarReservasDoTelefone, reservasAtivas } from "@/lib/reserva/consultas";
 import { placarDaIndicacao } from "@/lib/reserva/indicacao";
+import { reservaAberta } from "@/lib/reserva/kit";
 import { adminConfigurado } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatarCelular } from "@/lib/telefone";
@@ -27,15 +28,17 @@ export default async function ContaPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
+  const aberta = reservaAberta();
   let linhas: Awaited<ReturnType<typeof listarReservasDoTelefone>>["linhas"] = [];
   let codigo = "";
+  let falha = !adminConfigurado();
   if (user?.phone && adminConfigurado()) {
     try {
       const minhas = await listarReservasDoTelefone(user.phone);
       linhas = reservasAtivas(minhas.linhas);
       codigo = minhas.codigo;
     } catch {
-      linhas = [];
+      falha = true;
     }
   }
 
@@ -69,21 +72,22 @@ export default async function ContaPage() {
       </p>
 
       <div className="conta-blocos">
-        {linhas.length > 0 ? (
+        {falha ? (
+          <p role="alert">Não foi possível consultar suas reservas. Tente novamente em instantes.</p>
+        ) : linhas.length > 0 ? (
           <KitsSeparados linhas={linhas} link="" />
         ) : (
           <section className="conta-card" aria-labelledby="conta-reserva">
             <h2 id="conta-reserva">Reserva do uniforme</h2>
             <p className="conta-card-lead">
-              Ainda não há reserva neste número. Escolha a escola e os tamanhos,
-              sem pagar agora.
+              Ainda não há reserva neste número. {aberta && "Escolha a escola e os tamanhos, sem pagar agora."}
             </p>
             <div className="conta-acoes">
-              <Link href="/reserva">Reservar o kit</Link>
+              <Link href={aberta ? "/reserva" : "/comprar"}>{aberta ? "Reservar o kit" : "Montar pedido"}</Link>
             </div>
           </section>
         )}
-        {codigoLink ? (
+        {codigoLink && aberta ? (
           <IndicacaoCard
             placar={{
               link: urlIndicacao(origem, codigoLink),

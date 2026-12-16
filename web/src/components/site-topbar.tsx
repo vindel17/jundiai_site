@@ -7,9 +7,9 @@ import { getWhatsAppUrl, MENSAGEM_AJUDA, SITE } from "@/lib/constants";
 import { trackEvent } from "@/lib/utm";
 
 const NAV = [
-  { href: "/reserva", label: "Reserva Voucher" },
-  { href: "/voucher-uniforme-jundiai", label: "Como funciona o voucher?" },
-  { href: "/conta", label: "Minha conta" },
+  { href: "/reserva", label: "Reserva Voucher", curto: "Reserva" },
+  { href: "/voucher-uniforme-jundiai", label: "Como funciona o voucher?", curto: "Voucher" },
+  { href: "/conta", label: "Minha conta", curto: "Minha conta" },
 ] as const;
 
 const MOSAIC = [
@@ -109,7 +109,8 @@ export function SiteTopbar() {
               data-active={ativo ? "true" : "false"}
               aria-current={ativo ? "page" : undefined}
             >
-              {item.label}
+              <span className="hidden min-[500px]:inline">{item.label}</span>
+              <span className="min-[500px]:hidden">{item.curto}</span>
             </Link>
           );
         })}
@@ -126,7 +127,8 @@ export function SiteTopbar() {
 // `acimaDaBarra` sobe o botão quando a página tem barra fixa no rodapé (funil de pedido).
 export function WhatsAppFab({ acimaDaBarra = false }: { acimaDaBarra?: boolean }) {
   const { href, enabled } = useHelpWhatsApp();
-  if (!enabled) return null;
+  const pathname = usePathname();
+  if (!enabled || isActive(pathname, "/pedido/resumo") || isActive(pathname, "/conta/uniforme")) return null;
 
   return (
     <a

@@ -5,11 +5,10 @@ import { useRouter } from "next/navigation";
 import { Seletor } from "@/app/pontos/retirada";
 import type { Local } from "@/lib/pontos/regras";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { CATALOGO, formatBRL, type Tamanho } from "@/data/catalogo";
+import { CATALOGO, type Tamanho } from "@/data/catalogo";
 import { SITE } from "@/lib/constants";
 import { linhasDoRascunho, pedidoDoRascunho } from "@/lib/pedido-rascunho";
 import {
-  calcTotalCents,
   splitLines,
   validateCarrinho,
 } from "@/lib/pedido-state";
@@ -63,7 +62,6 @@ export function PedidoFunnel({
   const selectedCount = Object.values(draft).filter(
     (row) => row.selected,
   ).length;
-  const totalCents = calcTotalCents(lines);
   const { comprando, aguardando } = splitLines(lines);
   const totalPieces = comprando.reduce((sum, line) => sum + line.qty, 0);
 
@@ -243,15 +241,14 @@ export function PedidoFunnel({
         </div>
         <div className="uj-sticky-row">
           <span className="uj-total">
-            <span className="uj-total-label">
+            <span className="uj-total-value">
               {totalPieces > 0
                 ? `${totalPieces} ${totalPieces === 1 ? "peça" : "peças"}`
-                : "Nenhuma peça ainda"}
+                : "0 peças"}
               {aguardando.length > 0
                 ? ` · ${aguardando.length} na fila de aviso`
                 : ""}
             </span>
-            <span className="uj-total-value">{formatBRL(totalCents)}</span>
           </span>
           <button type="button" className="btn-primary" onClick={handleAdvance}>
             {nextAction.label}

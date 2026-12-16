@@ -1,6 +1,6 @@
-/** Catálogo e preços editáveis — altere aqui quando fechar os valores finais. */
+/** Preços de venda em centavos, conforme os tetos previstos para o voucher 2027. */
 
-export const TAMANHOS = ["4", "6", "8", "10", "12", "14", "16"] as const;
+export const TAMANHOS = ["4", "6", "8", "10", "12", "14", "16", "P", "M", "G"] as const;
 export type Tamanho = (typeof TAMANHOS)[number];
 
 export type CatalogoItem = {
@@ -19,53 +19,45 @@ export const CATALOGO: CatalogoItem[] = [
     id: "camiseta-manga-curta",
     name: "Camiseta manga curta",
     hint: "Para o dia a dia e dias quentes",
-    priceCents: 6000,
+    priceCents: 4083,
     image: "/produtos/camiseta-manga-curta.jpg",
   },
   {
     id: "camiseta-manga-longa",
     name: "Camiseta manga longa",
     hint: "Para os dias mais frios",
-    priceCents: 7000,
+    priceCents: 4518,
     image: "/produtos/camiseta-manga-longa.jpg",
   },
   {
     id: "blusa",
     name: "Blusa",
     hint: "Blusa de frio para usar por cima",
-    priceCents: 11000,
+    priceCents: 9715,
     image: "/produtos/blusa.jpg",
   },
   {
     id: "calca",
     name: "Calça",
     hint: "Comprida, confortável para brincar",
-    priceCents: 9500,
+    priceCents: 7180,
     image: "/produtos/calca.jpg",
   },
   {
     id: "bermuda",
     name: "Bermuda",
     hint: "Curta, para o calor e a educação física",
-    priceCents: 7500,
+    priceCents: 5240,
     image: "/produtos/bermuda.jpg",
   },
   {
     id: "short-saia",
     name: "Short-saia",
     hint: "Saia com short por baixo",
-    priceCents: 7000,
+    priceCents: 6190,
     image: "/produtos/short-saia.jpg",
   },
 ];
-
-/** Destaque do hero — preços de inauguração (editáveis). */
-export const PROMO_HERO = {
-  priceFromCents: 9000,
-  priceToCents: 6000,
-  note: "preço de inauguração por peça. Você escolhe só o que precisa.",
-  yearLabel: "Uniforme 2026",
-} as const;
 
 /**
  * Situação de cada tamanho. Nenhum tamanho aparece como "esgotado":

@@ -150,13 +150,14 @@ describe("minhas reservas pelo WhatsApp", () => {
     expect(passo()).toBe("minhas_fim");
   });
 
-  it("tira uma peça e passa a mostrar o frete da entrega em casa", async () => {
+  it("avisa que a entrega passa a ter frete sem antecipar valores", async () => {
     simulado.linhas = [reserva({ entrega: "casa" })];
     await enviar({ escolha: "menu.minhas_reservas" });
     await enviar({ escolha: "minhas.c.blusa" });
     const pronto = ultima(await enviar({ escolha: "reserva.sem" }));
     expect(pronto.texto).toContain("Blusa de frio: sem esta peça");
-    expect(pronto.texto).toContain("Receber em casa, com entrega de R$");
+    expect(pronto.texto).toContain("Receber em casa, com frete a consultar");
+    expect(pronto.texto).not.toContain("R$");
   });
 
   it("muda a forma de receber", async () => {

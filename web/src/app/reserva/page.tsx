@@ -156,7 +156,7 @@ export default async function ReservaPage({
           </div>
         ) : null}
 
-        <KitsSeparados linhas={linhas} link={codigo ? urlIndicacao(siteUrl(), codigo) : ""} />
+        <KitsSeparados linhas={linhas} link={aberta && codigo ? urlIndicacao(siteUrl(), codigo) : ""} />
         {linhas.length > 0 ? <PreferenciaAvisoVoucher recebeAviso={recebeAviso} /> : null}
 
         {user && aberta ? (

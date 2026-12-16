@@ -151,6 +151,19 @@
   border-color: #a9cbf2;
 }
 
+@media (max-width: 499px) {
+  .uj-nav {
+    justify-content: space-evenly;
+    gap: 0;
+    padding: 0 .25rem .45rem;
+  }
+
+  .uj-nav a {
+    padding-inline: .55rem;
+    font-size: .78rem;
+  }
+}
+
 /* ---------- Botão flutuante do WhatsApp ---------- */
 .whatsapp-fab {
   position: fixed;

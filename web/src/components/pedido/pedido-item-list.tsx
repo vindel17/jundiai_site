@@ -5,7 +5,6 @@ import {
   CATALOGO,
   TAMANHOS,
   describeDisponibilidade,
-  formatBRL,
   getDisponibilidade,
   type Tamanho,
 } from "@/data/catalogo";
@@ -64,9 +63,6 @@ export function PedidoItemList({
                 <div className="uj-product-info">
                   <h3 className="uj-product-name">{item.name}</h3>
                   <p className="uj-product-hint">{item.hint}</p>
-                  <p className="uj-product-price">
-                    {formatBRL(item.priceCents)}
-                  </p>
                 </div>
                 <button
                   type="button"
@@ -143,11 +139,7 @@ export function PedidoItemList({
                       +
                     </button>
                   </div>
-                  <span className="uj-line-total">
-                    {aguardando
-                      ? "Fila de aviso"
-                      : formatBRL(item.priceCents * row.qty)}
-                  </span>
+                  {aguardando && <span className="uj-line-total">Fila de aviso</span>}
                 </div>
               </div>
             ) : null}

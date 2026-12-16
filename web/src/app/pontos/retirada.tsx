@@ -52,6 +52,7 @@ export function Retirada({
   local,
   mudar,
   logado,
+  revisado = false,
   venda,
 }: {
   pedido: PedidoState;
@@ -60,6 +61,7 @@ export function Retirada({
   local?: string;
   mudar: (id: string) => void;
   logado: boolean;
+  revisado?: boolean;
   venda: string;
 }) {
   const [mostrarErro, setMostrarErro] = useState(false);
@@ -78,7 +80,7 @@ export function Retirada({
     <div className="pontos">
       <section>
         <h2>Retirada no ponto</h2>
-        <Seletor pontos={pontos} valor={local} onChange={mudar} />
+        {!revisado && <Seletor pontos={pontos} valor={local} onChange={mudar} />}
         <p>
           Previsão de 1 dia útil após o pagamento. Avisaremos pelo WhatsApp
           quando tudo chegar.
@@ -138,7 +140,7 @@ export function Retirada({
             </>
           )
         )}
-        <Link href="/comprar">Voltar e alterar</Link>
+        {!revisado && <Link href="/comprar">Voltar e alterar</Link>}
       </section>
     </div>
   );

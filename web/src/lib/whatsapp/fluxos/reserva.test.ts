@@ -353,12 +353,12 @@ describe("pré-reserva pelo WhatsApp", () => {
     await enviar({ escolha: "tam.8" });
     await enviar({ escolha: "reserva.sem" });
     const entrega = ultima(await enviar({ escolha: "tam.10" }));
-    expect(entrega.texto).toContain("Sem alguma peça do kit, a entrega em casa custa R$");
-    expect(entrega.texto).toContain("15,00");
+    expect(entrega.texto).toContain("consulte o frete");
+    expect(entrega.texto).not.toContain("R$");
 
     const resumo = ultima(await enviar({ escolha: "reserva.entrega.casa" }));
     expect(resumo.texto).toContain("Calça: sem esta peça");
-    expect(resumo.texto).toContain("Receber em casa, com entrega de R$");
+    expect(resumo.texto).toContain("Receber em casa, com frete a consultar");
 
     await enviar({ escolha: "reserva.confirma" });
     expect(simulado.gravar).toHaveBeenCalledWith(

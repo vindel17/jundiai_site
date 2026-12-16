@@ -2,7 +2,7 @@
  * Compra no WhatsApp — híbrido: escolhe a peça, vê a foto, monta no site.
  * Sem checkout no chat (não há pagamento online ainda).
  */
-import { CATALOGO, formatBRL, PROMO_HERO } from "@/data/catalogo";
+import { CATALOGO } from "@/data/catalogo";
 import { enviarBotoes, enviarImagem, enviarLista, enviarTexto } from "../enviar";
 import { detectarModelo, ID, querMenu } from "../intencao";
 import { mostrarMenu } from "../menu";
@@ -20,20 +20,19 @@ export async function iniciarCompra(
 ): Promise<ResultadoTurno> {
   if (modelo) return mostrarPecaCatalogo(sessao, modelo);
 
-  const precoDe = formatBRL(PROMO_HERO.priceToCents);
   await enviarLista(
     sessao.waId,
     [
       "Ótimo! 🛍️ Qual peça você quer ver?",
       "",
-      `A partir de ${precoDe} por peça. Pedido e entrega fecham no site.`,
+      "Escolha tamanhos e quantidades no site.",
     ].join("\n"),
     "Escolher peça",
     [
       ...CATALOGO.map((item) => ({
         id: `${ID.pecaPrefixo}${item.id}`,
         titulo: item.name,
-        descricao: `${formatBRL(item.priceCents)} · ${item.hint}`,
+        descricao: item.hint,
       })),
       {
         id: ID.compraSite,
@@ -80,7 +79,7 @@ async function mostrarPecaCatalogo(
   if (!peca) return iniciarCompra(sessao);
 
   const foto = peca.image.endsWith(".jpg") ? urlFotoCatalogo(peca.image) : null;
-  const legenda = `${peca.name} · ${formatBRL(peca.priceCents)}\n${peca.hint}`;
+  const legenda = `${peca.name}\n${peca.hint}`;
 
   if (foto) {
     await enviarImagem(sessao.waId, foto, legenda);

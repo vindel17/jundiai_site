@@ -400,3 +400,42 @@
     max-width: 30rem;
   }
 }
+
+.kit-status {
+  justify-self: start;
+  margin-top: .4rem;
+  padding: .25rem .55rem;
+  border-radius: .5rem;
+  background: #e2efff;
+  color: var(--accent-dark);
+  font-weight: 650;
+  font-size: .8rem;
+}
+
+.reserva-kit .kit-revisar {
+  margin-top: .8rem;
+  align-self: end;
+  text-align: center;
+}
+
+.revisao-kit :is(h1, h2) { font-weight: 700; }
+
+.revisao-kit .kit-tamanho {
+  grid-template-columns: minmax(0, 1fr) minmax(7.8rem, 39%);
+  align-items: center;
+  column-gap: .6rem;
+}
+
+.revisao-kit .kit-voltar {
+  background: var(--bg-alt);
+  border: 1px solid var(--line);
+  color: var(--accent-dark);
+}
+
+.revisao-kit .kit-voltar:hover { background: #e2efff; }
+.uj-resumo-list li > strong { white-space: nowrap; font-size: .9rem; }
+
+@media (max-width: 390px) {
+  .revisao-kit .uj-resumo-thumb { display: none; }
+  .uj-resumo-list li { gap: .45rem; }
+}

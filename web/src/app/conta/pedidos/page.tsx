@@ -5,8 +5,8 @@ import {
   adminConfigurado,
   createSupabaseAdminClient,
 } from "@/lib/supabase/admin";
-import { getWhatsAppUrl } from "@/lib/constants";
 import { formatBRL } from "@/data/catalogo";
+import { getWhatsAppUrl } from "@/lib/constants";
 import { situacoes, type Linha } from "@/lib/pontos/regras";
 
 export default async function Pedidos() {
@@ -54,9 +54,7 @@ export default async function Pedidos() {
           "Quero combinar o pagamento do pedido #" +
             v.id +
             " para retirar em " +
-            p?.nome +
-            ". Total " +
-            formatBRL(v.total),
+            p?.nome + ". Total " + formatBRL(v.total),
         );
         return (
           <article key={v.id}>
@@ -73,7 +71,7 @@ export default async function Pedidos() {
                 {l.qty} × {l.nome} · Tam. {l.tamanho}
               </p>
             ))}
-            <strong>{formatBRL(v.total)}</strong>
+            <strong>Total do pedido · {formatBRL(v.total)}</strong>
             {v.estado === "pagamento" && (
               <>
                 <p>

@@ -17,7 +17,7 @@ describe("Pedidos no ponto", () => {
       ...pedido,
       itens: JSON.stringify([item]),
     });
-    expect(r.total).toBe(22000);
+    expect(r.total).toBe(19430);
     expect(r).not.toHaveProperty("indicada");
   });
   it("rejeita variações inválidas, repetidas e quantidades negativas", () => {

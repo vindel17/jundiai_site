@@ -1,8 +1,9 @@
+import Link from "next/link";
 import { ExcluirReserva } from "@/app/reserva/excluir-reserva";
 import { textoPremioIndicacao } from "@/lib/indicacao/regras";
 import { rotuloEntrega } from "@/lib/reserva/entrega";
 import { kitCompleto, pecasDoKit, rotuloKit, rotuloTamanho } from "@/lib/reserva/kit";
-import { familiaPodeExcluir } from "@/lib/reserva/status";
+import { familiaPodeExcluir, rotuloStatus } from "@/lib/reserva/status";
 import type { listarReservasDoTelefone } from "@/lib/reserva/consultas";
 
 type Linhas = Awaited<ReturnType<typeof listarReservasDoTelefone>>["linhas"];
@@ -13,7 +14,7 @@ export function KitsSeparados({ linhas, link }: { linhas: Linhas; link: string }
 
   return (
     <section className="reserva-bloco reserva-separados">
-      <h2 className="reserva-titulo-bloco">Kits já separados</h2>
+      <h2 className="reserva-titulo-bloco">Meu uniforme 2027</h2>
       <ul className="reserva-kits">
         {linhas.map((linha) => (
           <li key={linha.id} className="reserva-kit">
@@ -21,10 +22,11 @@ export function KitsSeparados({ linhas, link }: { linhas: Linhas; link: string }
               {linha.aluno} · {rotuloKit(linha.kit)}
             </b>
             <p className="reserva-kit-escola">{linha.escola}</p>
+            <span className="kit-status">Reserva · {rotuloStatus(linha.status)}</span>
             <dl>
               {pecasDoKit(linha.kit).map((peca) => (
                 <div key={peca.chave}>
-                  <dt>{peca.nome}</dt>
+                  <dt>{linha.tamanhos[peca.chave] && `${peca.quantidade} × `}{peca.nome}</dt>
                   <dd>{rotuloTamanho(linha.tamanhos[peca.chave])}</dd>
                 </div>
               ))}
@@ -35,6 +37,10 @@ export function KitsSeparados({ linhas, link }: { linhas: Linhas; link: string }
                 </div>
               ) : null}
             </dl>
+            <Link className="btn-primary kit-revisar" href={`/conta/uniforme/${linha.id}`}
+              aria-label={`Revisar kit de ${linha.aluno}`}>
+              Revisar kit
+            </Link>
             {familiaPodeExcluir(linha.status) ? (
               <ExcluirReserva id={linha.id} aluno={linha.aluno} />
             ) : null}

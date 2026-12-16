@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { PROMO_HERO, formatBRL } from "@/data/catalogo";
 import { SITE } from "@/lib/constants";
 
 const PASSOS = [
@@ -85,17 +84,8 @@ export function ComprarBloco() {
         Precisa da peça agora?
       </h2>
       <div className="home-buy">
-        <div className="home-buy-values">
-          <span className="home-buy-old">
-            de {formatBRL(PROMO_HERO.priceFromCents)}
-          </span>
-          <span className="home-buy-new">
-            {formatBRL(PROMO_HERO.priceToCents)}
-          </span>
-        </div>
         <p className="home-buy-note">
-          A partir desse valor — {PROMO_HERO.note}. Entrega em {SITE.city}, com
-          etiqueta com o nome do aluno inclusa.
+          Escolha as peças e os tamanhos para entrega em {SITE.city}.
         </p>
         <Link href="/comprar" className="btn-primary home-buy-cta">
           Montar meu pedido

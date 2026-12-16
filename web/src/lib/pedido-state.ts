@@ -54,15 +54,14 @@ export function validatePedido(state: PedidoState): string | null {
   return validateCarrinho(state);
 }
 
-function describeLine(line: PedidoLine, withPrice: boolean): string {
+function describeLine(line: PedidoLine): string {
   const item = getCatalogItem(line.itemId);
   const name = item?.name ?? line.itemId;
   const base = `• ${name} — tam. ${line.tamanho} × ${line.qty}`;
-  if (!withPrice || !item) return base;
-  return `${base} (${formatBRL(item.priceCents * line.qty)})`;
+  return !item || line.aguardando ? base : `${base} (${formatBRL(item.priceCents * line.qty)})`;
 }
 
-export function buildWhatsAppPedidoMessage(state: PedidoState): string {
+export function buildWhatsAppPedidoMessage(state: PedidoState, frete = 0): string {
   const { comprando, aguardando } = splitLines(state.lines);
   const delivery =
     state.delivery === "entrega" ? "Entrega em casa" : "Retirada combinada";
@@ -83,9 +82,9 @@ export function buildWhatsAppPedidoMessage(state: PedidoState): string {
     parts.push(
       "",
       "Itens:",
-      comprando.map((line) => describeLine(line, true)).join("\n"),
-      "",
-      `Total: ${formatBRL(calcTotalCents(state.lines))}`,
+      comprando.map(describeLine).join("\n"),
+      ...(frete ? [`Frete: ${formatBRL(frete)}`] : []),
+      `Total: ${formatBRL(calcTotalCents(comprando) + frete)}`,
     );
   }
 
@@ -93,7 +92,7 @@ export function buildWhatsAppPedidoMessage(state: PedidoState): string {
     parts.push(
       "",
       "Quero ser avisado quando chegar:",
-      aguardando.map((line) => describeLine(line, false)).join("\n"),
+      aguardando.map(describeLine).join("\n"),
     );
   }
 
