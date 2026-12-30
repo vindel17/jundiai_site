@@ -26,11 +26,25 @@ export async function conferirCanal(numeroSite: string | null, origem: string) {
   const { phoneNumberId, token } = credenciais();
   const url = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}`);
   url.searchParams.set("fields", "display_phone_number,status,webhook_configuration");
-  const r = await fetch(url, {
-    headers: { Authorization: `Bearer ${token}` },
-    redirect: "error", cache: "no-store", signal: AbortSignal.timeout(6000),
-  });
-  const dados = await r.json();
+  // Na inicialização a rede pode ainda não estar pronta. Só repetir a leitura,
+  // nunca o envio de mensagens. Uma recusa de credencial não deve ser repetida.
+  async function consultar(tentativa = 0): Promise<Response> {
+    try {
+      const resposta = await fetch(url, {
+        headers: { Authorization: `Bearer ${token}` },
+        redirect: "error", cache: "no-store", signal: AbortSignal.timeout(8000),
+      });
+      if (resposta.status < 500 || tentativa === 2) return resposta;
+      await resposta.body?.cancel();
+    } catch {
+      if (tentativa === 2) throw new Error("Falha de conexão com a Meta");
+    }
+    await new Promise(resolve => setTimeout(resolve, tentativa === 0 ? 3000 : 10000));
+    return consultar(tentativa + 1);
+  }
+  const r = await consultar();
+  const dados = await r.json().catch(() => null);
+  if (!dados) return `Resposta inesperada da Meta (HTTP ${r.status}).`;
   if (!r.ok) {
     const codigo = Number.isInteger(dados?.error?.code) ? dados.error.code : "indefinido";
     return `Consulta à Meta recusada (HTTP ${r.status}, código ${codigo}).`;

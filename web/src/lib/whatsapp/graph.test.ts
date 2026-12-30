@@ -8,7 +8,7 @@ beforeEach(() => {
   vi.stubEnv("WHATSAPP_ACCESS_TOKEN", "teste-privado");
   vi.stubGlobal("fetch", consulta);
 });
-afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
 it.each([[site, "site"], ["https://uniforme-jundiai.onrender.com", "Render"]])(
   "valida %s por leitura sem chamar o envio ou registrar o telefone", async (destino, nome) => {
@@ -41,4 +41,16 @@ it("detecta quando o telefone usa outro destino e omite dados da URL", async () 
 it("informa apenas o status e o código se a Meta recusar acesso", async () => {
   consulta.mockResolvedValueOnce(Response.json({ error: { code: 190, message: "privado" } }, { status: 401 }));
   expect(await conferirCanal(null, site)).toBe("Consulta à Meta recusada (HTTP 401, código 190).");
+  expect(consulta).toHaveBeenCalledOnce();
+});
+
+it("repete apenas a leitura depois de erros transitórios", async () => {
+  vi.useFakeTimers();
+  consulta.mockRejectedValueOnce(new Error("rede"))
+    .mockResolvedValueOnce(new Response("", { status: 503 }))
+    .mockResolvedValueOnce(Response.json({ display_phone_number: "551181234567", status: "CONNECTED" }));
+  const diagnostico = conferirCanal("5511981234567", site);
+  await vi.runAllTimersAsync();
+  expect(await diagnostico).toContain("CONNECTED");
+  expect(consulta).toHaveBeenCalledTimes(3);
 });

@@ -107,11 +107,15 @@ export function register() {
   if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NEXT_PHASE !== "phase-production-build") {
     if (process.env.NODE_ENV === "production") {
       console.info(`[atendimento] Operação de pedidos: ${operacaoDisponivel() ? "ligada" : "desligada"}. Separação antecipada: ${separacaoHabilitada() ? "liberada para consulta" : "desligada"}.`);
-      // Uma consulta por inicialização, sem bloquear o site nem enviar mensagens.
-      void import("./lib/whatsapp/graph")
-        .then(({ conferirCanal }) => conferirCanal(whatsappNumero(), siteUrl()))
-        .then(resultado => console.info("[atendimento]", resultado))
-        .catch(() => console.warn("[atendimento] Não foi possível verificar o canal da Meta."));
+      // Aguardar a inicialização sem bloquear o site nem enviar mensagens.
+      setTimeout(async () => {
+        try {
+          const { conferirCanal } = await import("./lib/whatsapp/graph");
+          console.info("[atendimento]", await conferirCanal(whatsappNumero(), siteUrl()));
+        } catch {
+          console.warn("[atendimento] Não foi possível verificar o canal da Meta.");
+        }
+      }, 5000).unref();
     }
     setInterval(async () => {
       try {
