@@ -2,8 +2,6 @@
 
 import { cookies } from "next/headers";
 import { revalidatePath } from "next/cache";
-import { executorDoUsuario } from "@/lib/comandos/executor";
-import * as comandosPerfil from "@/lib/comandos/perfil";
 import { COOKIE_INDICACAO, CODIGO_INDICACAO } from "@/lib/indicacao/regras";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -52,10 +50,4 @@ export async function pedirResgate(
 
   revalidatePath("/conta");
   return { ok: true };
-}
-
-export async function registrarCompra(valorCentavos: number) {
-  const ex = await executorDoUsuario();
-  if (!ex) return;
-  await comandosPerfil.registrarCompra(ex, valorCentavos);
 }

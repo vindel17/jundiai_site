@@ -8,7 +8,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const { pontos } = await rede();
+  const { pontos } = await rede("familia");
   if (!pontos.some((p) => p.id === id))
     return NextResponse.redirect(siteUrl() + "/pontos?indisponivel=1");
   const destino = new URL("/comprar", siteUrl());

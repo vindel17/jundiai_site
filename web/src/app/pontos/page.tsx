@@ -14,7 +14,7 @@ export default async function Pontos({
   searchParams: Promise<{ indisponivel?: string }>;
 }) {
   const { indisponivel } = await searchParams;
-  const { pontos, saldos } = await rede();
+  const { pontos, saldos } = await rede("familia");
   if (!pontos.length) redirect("/comprar");
   return (
     <AppShell>

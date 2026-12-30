@@ -29,7 +29,7 @@ export const metadata: Metadata = {
   description: `${SITE.brandLine}. ${SITE.credenciamento} de ${SITE.city}.`,
   openGraph: {
     title: SITE.name,
-    description: `Conheça a Uniforme Jundiaí e reserve o kit da rede municipal sem pagar agora.`,
+    description: "Escolha as peças, consulte sua reserva e veja como usar o voucher do uniforme escolar de Jundiaí.",
     url: origem,
     siteName: SITE.name,
     locale: "pt_BR",
@@ -47,7 +47,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="pt-BR" className={`${sans.variable} h-full`}>
+    <html lang="pt-BR" data-scroll-behavior="smooth" className={`${sans.variable} h-full`}>
       <body className="min-h-full antialiased">
         <AnalyticsScripts />
         <MetricaSite />

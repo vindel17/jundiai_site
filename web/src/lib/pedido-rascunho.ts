@@ -13,7 +13,7 @@ import {
 import type { DeliveryOption, PedidoLine, PedidoState } from "./pedido-state";
 
 const CHAVE = "uniforme-jundiai-rascunho";
-const QTD_MAX = 20;
+export const QTD_MAX = 20;
 const TAMANHOS_OK = new Set<string>(TAMANHOS);
 
 export type DraftLine = {
@@ -28,8 +28,6 @@ export type Rascunho = {
   draft: DraftMap;
   delivery: DeliveryOption;
   ponto?: string;
-  /** Nome do arquivo anexado (opcional); upload real fica para depois */
-  fotoNome?: string;
   alunoNome: string;
   escola: string;
 };
@@ -46,14 +44,14 @@ export function draftVazio(): DraftMap {
 export function rascunhoVazio(): Rascunho {
   return {
     draft: draftVazio(),
-    delivery: "entrega",
+    delivery: "loja",
     alunoNome: "",
     escola: "",
   };
 }
 
 /** Só entra no pedido a peça marcada que já tem tamanho escolhido. */
-export function linhasDoRascunho(draft: DraftMap): PedidoLine[] {
+export function linhasDoRascunho(draft: DraftMap, estoqueCentral = false): PedidoLine[] {
   return CATALOGO.flatMap((item) => {
     const row = draft[item.id];
     if (!row?.selected || !row.tamanho) return [];
@@ -63,19 +61,18 @@ export function linhasDoRascunho(draft: DraftMap): PedidoLine[] {
         itemId: item.id,
         qty: row.qty,
         tamanho,
-        aguardando: getDisponibilidade(item.id, tamanho).status === "espera",
+        aguardando: !estoqueCentral && getDisponibilidade(item.id, tamanho).status === "espera",
       },
     ];
   });
 }
 
-export function pedidoDoRascunho(rascunho: Rascunho): PedidoState {
+export function pedidoDoRascunho(rascunho: Rascunho, estoqueCentral = false): PedidoState {
   return {
     alunoNome: rascunho.alunoNome.trim(),
     escola: rascunho.escola,
-    lines: linhasDoRascunho(rascunho.draft),
+    lines: linhasDoRascunho(rascunho.draft, estoqueCentral),
     delivery: rascunho.delivery,
-    fotoNome: rascunho.fotoNome,
   };
 }
 
@@ -112,16 +109,14 @@ function texto(valor: unknown, max: number): string {
 
 function lerRascunho(): Rascunho | null {
   if (typeof window === "undefined") return null;
-  const raw = sessionStorage.getItem(CHAVE);
-  if (!raw) return null;
-
   try {
+    const raw = sessionStorage.getItem(CHAVE);
+    if (!raw) return null;
     const salvo = JSON.parse(raw) as Partial<Rascunho>;
     return {
       draft: draftSanitizado(salvo.draft),
       ponto: texto(salvo.ponto, 36),
-      delivery: salvo.delivery === "retirada" ? "retirada" : "entrega",
-      fotoNome: typeof salvo.fotoNome === "string" ? salvo.fotoNome : undefined,
+      delivery: salvo.delivery === "retirada" || salvo.delivery === "loja" ? salvo.delivery : "entrega",
       alunoNome: texto(salvo.alunoNome, 120),
       escola: texto(salvo.escola, 160),
     };

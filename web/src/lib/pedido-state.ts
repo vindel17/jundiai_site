@@ -1,8 +1,9 @@
 /** Cálculo, validação e mensagem do pedido. A persistência fica em pedido-rascunho.ts. */
 
-import { formatBRL, getCatalogItem, type Tamanho } from "@/data/catalogo";
+import { CATALOGO, formatBRL, getCatalogItem, type Tamanho } from "@/data/catalogo";
+import { codigoDaLista } from "./lista-pecas";
 
-export type DeliveryOption = "entrega" | "retirada";
+export type DeliveryOption = "entrega" | "retirada" | "loja";
 
 export type PedidoLine = {
   itemId: string;
@@ -17,8 +18,6 @@ export type PedidoState = {
   escola: string;
   lines: PedidoLine[];
   delivery: DeliveryOption;
-  /** Nome do arquivo anexado (opcional); upload real fica para depois */
-  fotoNome?: string;
 };
 
 export function calcTotalCents(lines: PedidoLine[]): number {
@@ -29,10 +28,16 @@ export function calcTotalCents(lines: PedidoLine[]): number {
   }, 0);
 }
 
+const ordemCatalogo = new Map(CATALOGO.map((item, i) => [item.id, i]));
+
+/** A família e o balcão conferem na mesma ordem, mesmo com listas de origens diferentes. */
 export function splitLines(lines: PedidoLine[]) {
+  const ordenadas = [...lines].sort((a, b) =>
+    (ordemCatalogo.get(a.itemId) ?? CATALOGO.length) - (ordemCatalogo.get(b.itemId) ?? CATALOGO.length),
+  );
   return {
-    comprando: lines.filter((line) => !line.aguardando),
-    aguardando: lines.filter((line) => line.aguardando),
+    comprando: ordenadas.filter((line) => !line.aguardando),
+    aguardando: ordenadas.filter((line) => line.aguardando),
   };
 }
 
@@ -64,26 +69,21 @@ function describeLine(line: PedidoLine): string {
 export function buildWhatsAppPedidoMessage(state: PedidoState, frete = 0): string {
   const { comprando, aguardando } = splitLines(state.lines);
   const delivery =
-    state.delivery === "entrega" ? "Entrega em casa" : "Retirada combinada";
-
+    state.delivery === "entrega" ? "Entrega em casa" : state.delivery === "loja" ? "Retirada na loja" : "Retirada combinada";
+  // O link wa.me pode ficar no histórico do navegador. O código só guarda as peças.
+  const codigo = codigoDaLista(state.lines);
   const parts = [
-    "Olá! Quero finalizar meu pedido no Uniforme Jundiaí.",
-    "",
-    `Aluno: ${state.alunoNome}`,
-    `Escola: ${state.escola}`,
+    "Olá! Quero conferir a disponibilidade da minha lista do Uniforme Jundiaí.",
+    ...(codigo ? [`Lista: ${codigo}`] : []),
     `Recebimento: ${delivery}`,
   ];
-
-  if (state.fotoNome) {
-    parts.push(`Foto para conferir o tamanho: ${state.fotoNome}`);
-  }
 
   if (comprando.length > 0) {
     parts.push(
       "",
       "Itens:",
       comprando.map(describeLine).join("\n"),
-      ...(frete ? [`Frete: ${formatBRL(frete)}`] : []),
+      ...(frete ? [`Peças: ${formatBRL(calcTotalCents(comprando))}`, `Frete: ${formatBRL(frete)} por Pix`] : []),
       `Total: ${formatBRL(calcTotalCents(comprando) + frete)}`,
     );
   }

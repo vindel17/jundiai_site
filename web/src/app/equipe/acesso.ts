@@ -11,7 +11,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 export type AcessoEquipe =
   | { tipo: "sem-lista" }
   | { tipo: "fora" }
-  | { tipo: "ok"; perfis: PerfilEquipe[]; autor: string };
+  | { tipo: "ok"; perfis: PerfilEquipe[]; autor: string; uid: string };
 
 export async function acessoEquipe(destino: string): Promise<AcessoEquipe> {
   const supabase = await createSupabaseServerClient();
@@ -23,7 +23,7 @@ export async function acessoEquipe(destino: string): Promise<AcessoEquipe> {
   if (!equipeConfigurada()) return { tipo: "sem-lista" };
   const perfis = perfisDoUsuario(user);
   if (perfis.length === 0) return { tipo: "fora" };
-  return { tipo: "ok", perfis, autor: autorDoUsuario(user) };
+  return { tipo: "ok", perfis, uid: user.id, autor: autorDoUsuario(user) };
 }
 
 /** Telas de números (alcance, métricas): só a administração entra. */

@@ -8,10 +8,10 @@ describe("contador público", () => {
     expect(totalPublico(Number.NaN, 4)).toBe(0);
   });
 
-  it("começa a frase em 1 e muda o verbo no plural", () => {
+  it("mostra os registros históricos sem atribuir o total a alunos distintos", () => {
     expect(fraseContador(0)).toBeNull();
-    expect(fraseContador(1)).toEqual({ numero: "1", resto: "aluno já reservou o kit" });
-    expect(fraseContador(1280)?.resto).toBe("alunos já reservaram o kit");
+    expect(fraseContador(1)).toEqual({ numero: "1", resto: "registro de reserva" });
+    expect(fraseContador(1280)?.resto).toBe("registros de reserva");
     expect(fraseContador(1280)?.numero).toBe((1280).toLocaleString("pt-BR"));
   });
 

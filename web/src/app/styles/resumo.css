@@ -19,6 +19,17 @@
   letter-spacing: -0.02em;
 }
 
+.uj-resumo-voucher {
+  margin: 0 0 1rem;
+  font-size: .9rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.uj-resumo-voucher strong {
+  color: var(--ink);
+}
+
 .uj-resumo-meta {
   display: grid;
   gap: 0.4rem;
@@ -72,6 +83,27 @@
   color: var(--muted);
 }
 
+.uj-resumo-item .uj-resumo-falta {
+  margin-top: .2rem;
+  font-weight: 650;
+  color: var(--warn);
+}
+
+.uj-resumo-list strong,
+.uj-resumo-total span:last-child {
+  white-space: nowrap;
+}
+
+@media (max-width: 360px) {
+  .uj-resumo-thumb {
+    width: 3rem;
+    height: 2.25rem;
+  }
+
+  .uj-resumo-list li { gap: .5rem; }
+  .uj-resumo-total { font-size: 1rem; }
+}
+
 .uj-resumo-total {
   display: flex;
   justify-content: space-between;
@@ -98,3 +130,18 @@
 .uj-empty p {
   margin: 0 0 1rem;
 }
+
+.uj-retomar {
+  display: grid; text-align: left; gap: .55rem; padding: 1rem; margin: 0 0 1rem;
+  background: #edf5ff; border: 1px solid #c5dcf7; border-radius: 1rem;
+  font-size: .92rem; line-height: 1.45; color: var(--ink);
+}
+.uj-retomar strong { font-size: 1.04rem; }
+.uj-retomar p { margin: 0; color: #3d5672; }
+.uj-retomar a {
+  display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .3rem .6rem;
+  border: 1px solid #c0d7ee; border-radius: .75rem; background: white; color: #0e4f9a;
+  min-height: 2.85rem; padding: .65rem .85rem; font-weight: 650; overflow-wrap: anywhere;
+}
+.uj-retomar a:hover { text-decoration: underline; }
+.uj-retomar a span { font-size: .84rem; }

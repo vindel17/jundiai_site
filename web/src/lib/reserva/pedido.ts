@@ -1,7 +1,7 @@
-import type { PedidoState } from "@/lib/pedido-state";
+import { calcTotalCents, type PedidoState } from "@/lib/pedido-state";
 import { COMPRAS_VOUCHER, VALOR_KIT_FEMININO, VALOR_KIT_MASCULINO } from "@/lib/voucher/fatos";
-import { FRETE_KIT_INCOMPLETO_CENTAVOS } from "./entrega";
-import { kitCompleto, pecasDoKit, type KitGenero, type TamanhosKit } from "./kit";
+import { freteDaFamilia } from "./entrega";
+import { pecasDoKit, type KitGenero, type TamanhosKit } from "./kit";
 
 export type Recebimento = "casa" | "loja" | "ponto";
 
@@ -23,13 +23,12 @@ export function pedidoDaReserva(
   const pedido: PedidoState = {
     alunoNome: aluno,
     escola,
-    delivery: recebimento === "casa" ? "entrega" : "retirada",
+    delivery: recebimento === "casa" ? "entrega" : recebimento === "loja" ? "loja" : "retirada",
     lines: pecasDoKit(kit).flatMap(({ chave, catalogoId, quantidade }) => {
       const tamanho = tamanhos[chave];
       return tamanho ? [{ itemId: catalogoId, tamanho, qty: quantidade }] : [];
     }),
   };
-  const frete = recebimento === "casa" && !kitCompleto(tamanhos) && pedido.lines.length
-    ? FRETE_KIT_INCOMPLETO_CENTAVOS : 0;
+  const frete = freteDaFamilia(calcTotalCents(pedido.lines), recebimento === "casa");
   return { pedido, frete };
 }

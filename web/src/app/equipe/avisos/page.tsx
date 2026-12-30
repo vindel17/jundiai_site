@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { acessoEquipe } from "@/app/equipe/acesso";
 import { NavAdmin, NegadoAdmin } from "@/app/equipe/nav-admin";
+import { comprasAbertas } from "@/lib/reserva/pedido";
+import { COMPRAS_VOUCHER_LABEL } from "@/lib/voucher/fatos";
 import {
   envioVoucherConfigurado,
   proximoLoteVoucher,
@@ -16,6 +18,8 @@ export const dynamic = "force-dynamic";
 
 const RESULTADOS: Record<string, string> = {
   indisponivel: "O envio está desativado.",
+  aguardar: `Aguarde a abertura prevista para ${COMPRAS_VOUCHER_LABEL} e confirme a liberação oficial.`,
+  limite: "Confira a quantidade de famílias e o tamanho disponível para este lote.",
   confirmar: "Confirme que a Prefeitura liberou o voucher.",
   atualizar: "O total de famílias mudou. Confira os números atualizados.",
   preparado: "Fila preparada. Confira abaixo quantas famílias estão prontas para receber o aviso.",
@@ -38,6 +42,7 @@ export default async function AvisosPage({
   const { resultado } = await searchParams;
   const feedback = resultado && Object.hasOwn(RESULTADOS, resultado) ? RESULTADOS[resultado] : null;
   const configurado = envioVoucherConfigurado();
+  const aberto = comprasAbertas();
   const dados = await Promise.all([resumoAvisoVoucher(), proximoLoteVoucher()]).catch((erro) => {
     console.error("Falha ao consultar a fila do voucher", erro);
     return null;
@@ -68,7 +73,8 @@ export default async function AvisosPage({
             <li>{resumo.incertos} com resultado incerto</li>
           </ul>
           {!configurado ? <p className="equipe-aviso">Envio desativado neste ambiente.</p> : null}
-          {configurado && resumo.a_preparar > 0 ? (
+          {!aberto && <p className="equipe-lead">{RESULTADOS.aguardar}</p>}
+          {aberto && configurado && resumo.a_preparar > 0 ? (
             <form className="equipe-filtros" action={prepararFilaVoucher.bind(null, resumo.a_preparar)}>
               <ConfirmacaoOficial />
               <button className="btn-secondary" type="submit">
@@ -76,15 +82,23 @@ export default async function AvisosPage({
               </button>
             </form>
           ) : null}
-          {configurado && ids.length > 0 ? (
-            <form className="equipe-filtros" action={dispararLoteVoucher.bind(null, ids)}>
-              <ConfirmacaoOficial />
-              <button className="btn-primary" type="submit">
-                Enviar aviso para {ids.length} {ids.length === 1 ? "família" : "famílias"}
-              </button>
-            </form>
+          {aberto && configurado && ids.length > 0 ? (
+            <>
+              <p className="equipe-lead" id="ajuda-lote">
+                Escolha quantas famílias avisar agora. Considere os atendimentos em andamento e quem chega sem reserva.
+                Uma família pode ter mais de um aluno. O aviso não marca horário nem separa peças.
+              </p>
+              <form className="equipe-filtros" action={dispararLoteVoucher.bind(null, ids)}>
+                <label>Famílias neste lote (até {ids.length})
+                  <input type="number" name="limite" inputMode="numeric" min={1} max={ids.length}
+                    step={1} required aria-describedby="ajuda-lote" />
+                </label>
+                <ConfirmacaoOficial />
+                <button className="btn-primary" type="submit">Enviar o lote informado</button>
+              </form>
+            </>
           ) : null}
-          {configurado && resumo.recusados > 0 ? (
+          {aberto && configurado && resumo.recusados > 0 ? (
             <form className="equipe-filtros" action={recolocarRecusados}>
               <ConfirmacaoOficial />
               <button className="btn-secondary" type="submit">

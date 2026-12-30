@@ -28,13 +28,13 @@ describe("Kit 2027", () => {
   });
 
   it("retira a peça omitida e separa o frete apenas na entrega em casa", () => {
-    const parcial = { ...tamanhos, blusa: null };
+    const parcial = { ...tamanhos, blusa: null, calca: null, inferior: null };
     for (const receber of ["loja", "casa", "ponto"] as const) {
       const { pedido, frete } = pedidoDaReserva("Bia", "EMEB", "feminino", parcial, receber);
       expect(pedido.lines.some(l => l.itemId === "blusa")).toBe(false);
-      expect(frete).toBe(receber === "casa" ? 1500 : 0);
+      expect(frete).toBe(receber === "casa" ? 1000 : 0);
       const msg = buildWhatsAppPedidoMessage(pedido, frete);
-      expect(msg).toContain(formatBRL(26054 + frete));
+      expect(msg).toContain(formatBRL(12684 + frete));
       expect(msg.includes("Frete:")).toBe(receber === "casa");
     }
   });

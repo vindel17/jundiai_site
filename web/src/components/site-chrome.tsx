@@ -42,6 +42,12 @@ export function SiteFooter() {
         />
         <p className="text-[var(--muted)]">{SITE.brandLine}.</p>
         <p>{SITE.credenciamento} de {SITE.city}.</p>
+        <address className="not-italic">
+          <strong>VVC Store</strong> · {SITE.enderecoLoja}<br />
+          <a className="underline underline-offset-2" href={SITE.mapaLojas} target="_blank" rel="noopener noreferrer">
+            Ver mapa da Prefeitura
+          </a>. Confirme o horário antes de ir.
+        </address>
         <p className="text-xs text-[var(--muted)]">
           Não somos o site da Prefeitura, da Secretaria de Educação ou das escolas
           municipais de {SITE.city}.

@@ -1,6 +1,18 @@
 /* Catálogo do funil — cards de produto, tamanhos e guia de medidas. */
 
 /* ---------- Cards de produto ---------- */
+.uj-consulta-saldo {
+  margin: .5rem 0 .9rem;
+  padding: .7rem .9rem;
+  color: var(--muted);
+  font-size: .85rem;
+  border-radius: .7rem;
+  background: var(--bg-alt);
+}
+
+.uj-consulta-saldo p { margin: 0; }
+.uj-consulta-saldo button { padding: .55rem 0 .25rem; }
+
 .uj-products {
   display: flex;
   flex-direction: column;
@@ -133,6 +145,34 @@
   background: var(--accent);
   border-color: var(--accent);
   color: #fff;
+}
+
+.uj-sizes-stock {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(4.7rem, 1fr));
+  gap: .4rem;
+}
+
+.uj-sizes-stock .uj-size {
+  min-width: 0;
+  padding: .45rem .1rem;
+}
+
+.uj-sizes-stock small {
+  display: block;
+  margin-top: .1rem;
+  font-size: .7rem;
+  font-weight: 500;
+}
+
+.uj-size-com-saldo:not(.active) small {
+  color: #1f6b3a;
+}
+
+.uj-size-sem-saldo:not(.active) {
+  color: var(--muted);
+  border-style: dashed;
+  background: var(--bg-alt);
 }
 
 /* Marcador discreto do estado do tamanho (nunca "esgotado") */

@@ -11,7 +11,6 @@ import {
 } from "@/lib/reserva/consultas";
 import { rotuloEntrega, type Entrega } from "@/lib/reserva/entrega";
 import {
-  kitCompleto,
   pecasDoKit,
   reservaAberta,
   resumoTamanhos,
@@ -20,6 +19,8 @@ import {
   type TamanhosKit,
 } from "@/lib/reserva/kit";
 import { statusEditavel } from "@/lib/reserva/status";
+import { comprasAbertas } from "@/lib/reserva/pedido";
+import { urlSite } from "../site";
 import { enviarBotoes, enviarLista, enviarTexto } from "../enviar";
 import { mostrarMenu } from "../menu";
 import { dadoTexto, type ResultadoTurno, type Sessao } from "../sessao";
@@ -37,13 +38,14 @@ type Passo = (sessao: Sessao, entrada: EntradaUsuario) => Promise<ResultadoTurno
 
 function resumo(linha: ReservaLinha) {
   const entrega = linha.entrega
-    ? rotuloEntrega(linha.entrega, kitCompleto(linha.tamanhos))
+    ? rotuloEntrega(linha.entrega, linha.kit, linha.tamanhos)
     : "ainda não informado";
   return [
     `*${linha.aluno}* · ${linha.escola}`,
     `Kit ${rotuloKit(linha.kit).toLowerCase()}`,
     resumoTamanhos(linha.kit, linha.tamanhos),
     `Como receber: ${entrega}`,
+    "Esta é a preferência da pré-reserva. Ela não garante estoque nem confirma entrega.",
   ].join("\n");
 }
 
@@ -71,13 +73,15 @@ export async function iniciarMinhasReservas(sessao: Sessao): Promise<ResultadoTu
   if (linhas.length === 0) {
     await enviarTexto(
       sessao.waId,
-      "Ainda não encontrei pré-reserva neste número. Toque em *Reservar uniforme* no menu para fazer a sua.",
+      reservaAberta()
+        ? "Ainda não encontrei pré-reserva neste número. Toque em *Reservar uniforme* no menu para fazer a sua."
+        : `Não encontrei reserva neste número. Você pode escolher as peças sem reserva em ${urlSite("/comprar")}.`,
     );
     return mostrarMenu(sessao);
   }
 
   for (const [indice, linha] of linhas.entries()) {
-    const convite = indice === linhas.length - 1
+    const convite = !comprasAbertas() && indice === linhas.length - 1
       ? "\n\nQuer que a Uniforme Jundiaí avise quando o voucher liberar? Responda *QUERO O AVISO*."
       : "";
     await enviarTexto(sessao.waId, resumo(linha) + convite);
@@ -85,7 +89,7 @@ export async function iniciarMinhasReservas(sessao: Sessao): Promise<ResultadoTu
   if (!reservaAberta()) {
     await enviarTexto(
       sessao.waId,
-      "O prazo para ajustar a reserva terminou em 31 de dezembro.",
+      `O prazo para ajustar a reserva terminou em 31 de dezembro. Confira as peças de cada aluno em ${urlSite("/conta")}.`,
     );
     return mostrarMenu(sessao);
   }
@@ -132,7 +136,7 @@ async function perguntarCampo(waId: string, dados: Dados, linha: ReservaLinha) {
         id: `${CAMPO}entrega`,
         titulo: "Como receber",
         descricao: linha.entrega
-          ? rotuloEntrega(linha.entrega, kitCompleto(linha.tamanhos))
+          ? rotuloEntrega(linha.entrega, linha.kit, linha.tamanhos)
           : "Ainda não informado",
       },
       { id: FIM, titulo: "Nada, voltar ao menu" },
@@ -180,7 +184,7 @@ const passoCampo: Passo = async (sessao, entrada) => {
 
   const campo = entrada.escolha?.startsWith(CAMPO) ? entrada.escolha.slice(CAMPO.length) : "";
   if (campo === "entrega") {
-    await enviarPerguntaEntrega(sessao.waId, kitCompleto(linha.tamanhos));
+    await enviarPerguntaEntrega(sessao.waId);
     return { passo: "minhas_entrega", dados: sessao.dados };
   }
   const peca = pecasDoKit(linha.kit).find((item) => item.chave === campo);
@@ -218,7 +222,7 @@ const passoEntrega: Passo = async (sessao, entrada) => {
   if (!linha) return iniciarMinhasReservas(sessao);
   const entrega = entregaEscolhida(entrada);
   if (!entrega) {
-    await enviarPerguntaEntrega(sessao.waId, kitCompleto(linha.tamanhos));
+    await enviarPerguntaEntrega(sessao.waId);
     return { passo: "minhas_entrega", dados: sessao.dados };
   }
   return salvar(sessao, linha, linha.tamanhos, entrega);

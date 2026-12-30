@@ -1,12 +1,12 @@
 "use client";
 import {
   useActionState,
-  useEffect,
   useRef,
   useState,
   startTransition,
   type ReactNode,
 } from "react";
+import { Camera } from "@/components/camera-qr";
 import { QRCodeSVG } from "qrcode.react";
 import { executar } from "./acoes";
 import type { Acao } from "@/lib/pontos/regras";
@@ -17,6 +17,7 @@ export function Formulario({
   campos = {},
   children,
   confirmar,
+  bloqueado = false,
   sucesso = "Registro salvo.",
 }: {
   acao: Acao;
@@ -24,13 +25,17 @@ export function Formulario({
   campos?: Record<string, string | number>;
   children?: ReactNode;
   confirmar?: string;
+  bloqueado?: boolean;
   sucesso?: string;
 }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [msg, action, pending] = useActionState(
     async (prev: string, dados: FormData) => {
       const resultado = await executar(acao, prev, dados);
-      if (resultado === "ok") formRef.current?.reset();
+      if (resultado === "ok") {
+        formRef.current?.reset();
+        if (acao === "entrada") formRef.current?.querySelector<HTMLInputElement>("input[name=etiqueta]")?.focus();
+      }
       return resultado;
     },
     "",
@@ -38,10 +43,11 @@ export function Formulario({
   return (
     <form
       key={acao}
+      method="post"
       ref={formRef}
       onSubmit={(e) => {
         e.preventDefault();
-        if (pending || (confirmar && !window.confirm(confirmar))) return;
+        if (bloqueado || pending || (confirmar && !window.confirm(confirmar))) return;
         const dados = new FormData(e.currentTarget);
         startTransition(() => action(dados));
       }}
@@ -50,7 +56,7 @@ export function Formulario({
         <input key={k} type="hidden" name={k} value={v} />
       ))}
       {children}
-      <button disabled={pending}>{pending ? "Aguarde…" : rotulo}</button>
+      <button disabled={bloqueado || pending}>{pending ? "Aguarde…" : rotulo}</button>
       {msg && !pending && (
         <span role="status" className={msg === "ok" ? "salvo" : "alerta"}>
           {msg === "ok" ? sucesso : msg}
@@ -84,67 +90,6 @@ export function QR({ valor, link = false }: { valor: string; link?: boolean }) {
   );
 }
 
-function Camera({ encerrar }: { encerrar: (codigo?: string) => void }) {
-  const video = useRef<HTMLVideoElement>(null);
-  const [erro, setErro] = useState(false);
-  useEffect(() => {
-    let ativo = true,
-      stream: MediaStream | undefined,
-      timer: number | undefined;
-    async function iniciar() {
-      const { default: ler } = await import("jsqr");
-      if (!ativo) return;
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: "environment" } },
-        audio: false,
-      });
-      const v = video.current;
-      if (!v || !ativo) {
-        stream.getTracks().forEach((t) => t.stop());
-        return;
-      }
-      v.srcObject = stream;
-      await v.play();
-      if (!ativo) return;
-      const c = document.createElement("canvas"),
-        ctx = c.getContext("2d", { willReadFrequently: true })!;
-      timer = window.setInterval(() => {
-        if (!v.videoWidth) return;
-        c.width = Math.min(800, v.videoWidth);
-        c.height = Math.round((c.width * v.videoHeight) / v.videoWidth);
-        ctx.drawImage(v, 0, 0, c.width, c.height);
-        const leitura = ler(
-          ctx.getImageData(0, 0, c.width, c.height).data,
-          c.width,
-          c.height,
-        );
-        if (leitura) encerrar(leitura.data);
-      }, 220);
-    }
-    iniciar().catch(() => {
-      stream?.getTracks().forEach((t) => t.stop());
-      if (ativo) setErro(true);
-    });
-    return () => {
-      ativo = false;
-      clearInterval(timer);
-      stream?.getTracks().forEach((t) => t.stop());
-    };
-  }, [encerrar]);
-  return (
-    <>
-      {erro ? (
-        <p>Libere a câmera ou digite o código da etiqueta.</p>
-      ) : (
-        <video muted playsInline ref={video} />
-      )}
-      <button type="button" onClick={() => encerrar()}>
-        Fechar câmera
-      </button>
-    </>
-  );
-}
-
 export function Leitor({ ponto }: { ponto: string }) {
   const [aberta, abrir] = useState(false);
   const campo = useRef<HTMLInputElement>(null);
@@ -170,12 +115,13 @@ export function Leitor({ ponto }: { ponto: string }) {
         </button>
       )}
       <label>
-        Código do pacote
+        Etiqueta recebida da central
         <input
           name="etiqueta"
           ref={campo}
           required
-          placeholder="Ou digite o código impresso"
+          autoComplete="off"
+          placeholder="Leia a etiqueta de entrada"
         />
       </label>
     </Formulario>

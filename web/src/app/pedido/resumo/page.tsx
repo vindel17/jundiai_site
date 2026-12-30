@@ -1,8 +1,11 @@
 import { rede } from "@/lib/pontos/dados";
 import type { Metadata } from "next";
+import type { User } from "@supabase/supabase-js";
+import { atalhosDaConta } from "./atalhos";
 import { PedidoResumo } from "./pedido-resumo";
 import { codigoDoCookie } from "@/app/conta/indicacao-acoes";
 import { SITE } from "@/lib/constants";
+import { comprasAbertas } from "@/lib/reserva/pedido";
 import { supabaseConfigurado } from "@/lib/supabase/config";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -15,22 +18,29 @@ export const metadata: Metadata = {
 
 export default async function PedidoResumoPage() {
   const convite = Boolean(await codigoDoCookie());
-  let logado = false;
+  let conta: User | null = null;
   if (supabaseConfigurado) {
     const supabase = await createSupabaseServerClient();
     const {
       data: { user },
     } = await supabase.auth.getUser();
-    logado = Boolean(user);
+    conta = user;
   }
-  const { pontos, saldos, direto, erro } = await rede();
+  const antesDoVoucher = !comprasAbertas();
+  const { pontos, saldos, direto, erro } = antesDoVoucher
+    ? { pontos: [], saldos: {}, direto: false, erro: false }
+    : await rede("familia");
+  const logado = Boolean(conta);
+  const atalhos = await atalhosDaConta(conta).catch(() => null);
   return (
     <PedidoResumo
+      atalhos={atalhos}
+      antesDoVoucher={antesDoVoucher}
       venda={crypto.randomUUID()}
       pontos={pontos}
       direto={direto}
       falhaEstoque={erro}
-      saldos={saldos}
+      saldos={direto || pontos.length ? saldos : {}}
       logado={logado}
       convite={convite && !logado}
     />

@@ -16,6 +16,7 @@ vi.mock("@/lib/supabase/admin", () => ({
           parametros: ["abc", "Loja", "Rua 1", "9-18", "CODIGO"],
         },
         { id: "2", telefone: "5522", venda: null, parametros: ["Blusa", "8"] },
+        { id: "3", telefone: "5533", venda: "abcdefff", sacola: true, parametros: ["abcdefff", "Rua 1"] },
       ],
     }),
     from: () => ({
@@ -29,9 +30,10 @@ afterEach(() => {
   vi.unstubAllEnvs();
   vi.clearAllMocks();
 });
-it("seleciona os dois modelos e mantém falhas na fila", async () => {
+it("não envia o modelo de retirada já paga se faltar o modelo de sacola", async () => {
   vi.stubEnv("WHATSAPP_RETIRADA_TEMPLATE", "retirada");
   vi.stubEnv("WHATSAPP_ESTOQUE_TEMPLATE", "reposicao");
+  vi.stubEnv("WHATSAPP_SACOLA_TEMPLATE", "");
   mensagem
     .mockResolvedValueOnce({})
     .mockRejectedValueOnce(Error("falha simulada"));
@@ -50,4 +52,14 @@ it("seleciona os dois modelos e mantém falhas na fila", async () => {
   );
   expect(marcar).toHaveBeenCalledTimes(1);
   expect(marcar).toHaveBeenCalledWith("1");
+  expect(mensagem).toHaveBeenCalledTimes(2);
+});
+
+it("envia um aviso de sacola pronta com número curto e endereço, sem o código privado", async () => {
+  vi.stubEnv("WHATSAPP_RETIRADA_TEMPLATE", "retirada");
+  vi.stubEnv("WHATSAPP_ESTOQUE_TEMPLATE", "reposicao");
+  vi.stubEnv("WHATSAPP_SACOLA_TEMPLATE", "sacola");
+  expect(await enviarAvisos()).toBe(true);
+  expect(mensagem).toHaveBeenCalledWith("5533", "sacola", ["abcdefff", "Rua 1"], expect.anything());
+  expect(marcar).toHaveBeenCalledWith("3");
 });

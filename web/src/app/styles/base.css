@@ -7,7 +7,7 @@
 html {
   scroll-behavior: smooth;
   /* O cabeçalho é fixo: sem isso, âncoras e erros param atrás dele. */
-  scroll-padding-top: 7rem;
+  scroll-padding-top: 10.5rem;
 }
 
 body {

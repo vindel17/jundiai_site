@@ -12,7 +12,7 @@ export function fraseContador(total: number): { numero: string; resto: string } 
   if (!Number.isInteger(total) || total < 1) return null;
   return {
     numero: total.toLocaleString("pt-BR"),
-    resto: total === 1 ? "aluno já reservou o kit" : "alunos já reservaram o kit",
+    resto: total === 1 ? "registro de reserva" : "registros de reserva",
   };
 }
 

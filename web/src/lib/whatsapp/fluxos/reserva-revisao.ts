@@ -76,7 +76,7 @@ export async function passoConfirma(sessao: Sessao, entrada: EntradaUsuario): Pr
   const linhas = [
     `Pré-reserva de ${aluno} confirmada! ✅`,
     "",
-    `O kit de ${aluno} fica separado para quando o voucher liberar.`,
+    "Suas escolhas ficaram salvas. A disponibilidade será conferida na compra.",
     "",
     "Você decide depois se quer comprar.",
   ];

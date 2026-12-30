@@ -17,13 +17,13 @@ import { lerPreferenciaVoucher } from "@/lib/reserva/aviso-voucher";
 import { lerContadorPublico } from "@/lib/reserva/contador-publico";
 import { listarReservasDoTelefone, reservasAtivas } from "@/lib/reserva/consultas";
 import { fotoDoKit } from "@/lib/reserva/fotos";
-import { reservaAberta } from "@/lib/reserva/kit";
+import { campanha } from "@/lib/voucher/campanha";
 import { COMPRAS_VOUCHER_LABEL } from "@/lib/voucher/fatos";
 import { adminConfigurado } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 
 const TITULO_RESERVA = "Uniforme escolar da rede municipal de Jundiaí 2027";
-const DESCRICAO_RESERVA = `Veja as peças do kit, escolha os tamanhos e faça a pré-reserva gratuita. A Prefeitura informou que as compras com o voucher começam em ${COMPRAS_VOUCHER_LABEL}.`;
+const DESCRICAO_RESERVA = "Consulte sua reserva, confira as peças do uniforme escolar e veja como escolher seus tamanhos mesmo sem reserva.";
 const URL_RESERVA = `https://${DOMINIO_PADRAO}/reserva`;
 
 export const metadata: Metadata = {
@@ -77,9 +77,10 @@ export default async function ReservaPage({
   const {
     data: { user },
   } = await supabase.auth.getUser();
-  const aberta = reservaAberta();
-  const total = await lerContadorPublico();
-  const convite = await codigoDoCookie();
+  const etapa = campanha();
+  const aberta = etapa.fase === "reservas";
+  const total = aberta ? await lerContadorPublico() : 0;
+  const convite = aberta ? await codigoDoCookie() : "";
   const whatsapp = getWhatsAppUrl(
     aberta
       ? convite
@@ -91,7 +92,7 @@ export default async function ReservaPage({
   let linhas: Awaited<ReturnType<typeof listarReservasDoTelefone>>["linhas"] = [];
   let codigo = "";
   let recebeAviso = false;
-  if (user?.phone && adminConfigurado()) {
+  if (user?.phone_confirmed_at && user.phone && adminConfigurado()) {
     try {
       const minhas = await listarReservasDoTelefone(user.phone);
       linhas = reservasAtivas(minhas.linhas);
@@ -99,7 +100,7 @@ export default async function ReservaPage({
     } catch {
       linhas = [];
     }
-    if (linhas.length > 0) {
+    if (linhas.length > 0 && etapa.fase !== "compras") {
       recebeAviso = (await lerPreferenciaVoucher(user.phone).catch(() => null)) === true;
     }
   }
@@ -110,10 +111,16 @@ export default async function ReservaPage({
         <h1 className="uj-page-title">{TITULO_RESERVA}</h1>
         <p className="uj-page-lead">
           {aberta
-            ? `Escolha os tamanhos e faça a pré-reserva gratuita, sem compromisso de compra. A Prefeitura informou que as compras com o voucher começam em ${COMPRAS_VOUCHER_LABEL}.`
-            : "O prazo para reservar terminou. Se você já fez a reserva, pode ver os detalhes aqui."}
+            ? `A pré-reserva é gratuita e registra os tamanhos sem separar as peças. As compras com o voucher começam em ${COMPRAS_VOUCHER_LABEL}.`
+            : etapa.orientacao}
         </p>
-        <ContadorKits total={total} />
+        {aberta ? <ContadorKits total={total} /> : (
+          <div className="reserva-cta">
+            <Link href="/conta" className="btn-primary">Ver minha reserva</Link>
+            <Link href={etapa.href} className="btn-secondary">{etapa.acao} sem reserva</Link>
+            <p className="reserva-dica">Já reservou? Entre com o mesmo número, inclusive se usou o WhatsApp.</p>
+          </div>
+        )}
         {aberta ? (
           <ul className="uj-checklist">
             {GARANTIAS.map((item) => (
@@ -129,14 +136,14 @@ export default async function ReservaPage({
           </ul>
         ) : null}
 
-        {!user ? (
+        {!user && aberta ? (
           <div className="reserva-cta">
             <Link href="/entrar?proximo=/reserva" className="btn-primary">
-              {aberta ? "Reservar uniforme" : "Ver minha reserva"}
+              Reservar uniforme
             </Link>
             {whatsapp !== "#" ? (
               <a href={whatsapp} target="_blank" rel="noreferrer" className="btn-secondary">
-                {aberta ? "Reservar pelo WhatsApp" : "Falar pelo WhatsApp"}
+                Reservar pelo WhatsApp
               </a>
             ) : null}
             <p className="reserva-dica">
@@ -147,17 +154,18 @@ export default async function ReservaPage({
       </header>
 
       <div className="reserva-corpo">
-        {feita ? (
+        {feita && aberta && linhas.length > 0 ? (
           <div className="uj-success" role="status">
-            <h2>Reserva feita!</h2>
+            <h2>Pré-reserva feita!</h2>
+            <p>Guardamos suas escolhas. A disponibilidade das peças será conferida na compra.</p>
             {codigo ? (
               <LinkDaReserva codigo={codigo} />
             ) : null}
           </div>
         ) : null}
 
-        <KitsSeparados linhas={linhas} link={aberta && codigo ? urlIndicacao(siteUrl(), codigo) : ""} />
-        {linhas.length > 0 ? <PreferenciaAvisoVoucher recebeAviso={recebeAviso} /> : null}
+        <KitsSeparados linhas={linhas} familia={user?.phone_confirmed_at ? user.id : undefined} link={aberta && codigo ? urlIndicacao(siteUrl(), codigo) : ""} />
+        {linhas.length > 0 && etapa.fase !== "compras" ? <PreferenciaAvisoVoucher recebeAviso={recebeAviso} /> : null}
 
         {user && aberta ? (
           <>

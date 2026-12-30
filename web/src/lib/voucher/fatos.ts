@@ -1,7 +1,7 @@
 /** Fatos publicados pela Prefeitura. A página do voucher e o atendimento usam estes dados. */
 
-export const CONSULTA_OFICIAL = "2026-12-08";
-export const CONSULTA_OFICIAL_LABEL = "8 de dezembro de 2026";
+export const CONSULTA_OFICIAL = "2026-12-30";
+export const CONSULTA_OFICIAL_LABEL = "30 de dezembro de 2026";
 
 export const COMPRAS_VOUCHER = "2027-01-15";
 export const COMPRAS_VOUCHER_LABEL = "15 de janeiro de 2027";
@@ -28,6 +28,10 @@ export const FONTES_OFICIAIS = [
   {
     titulo: "Kit Escolar — página oficial do benefício",
     href: PAGINA_KIT_ESCOLAR,
+  },
+  {
+    titulo: "Prefeitura explica a escolha das peças e o uso do QR Code — 17/12/2026",
+    href: "https://jundiai.sp.gov.br/noticias/2026/12/17/uniformes-escolares-familias-do-geva-conhecem-novo-modelo-e-destacam-autonomia-na-compra/",
   },
   {
     titulo: "Prefeitura lança o programa de voucher — 05/12/2026",

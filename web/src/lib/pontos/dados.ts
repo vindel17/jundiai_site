@@ -5,6 +5,7 @@ import {
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 import type { Local, Saldos } from "./regras";
+import { operacaoDisponivel, separacaoHabilitada } from "./liberacao";
 
 export async function usuarioOpcional() {
   const {
@@ -17,11 +18,22 @@ export async function usuario(destino: string) {
   if (!user) redirect("/entrar?proximo=" + encodeURIComponent(destino));
   return user;
 }
-export async function rede() {
+
+// A mesma resposta, sem expor a fila ou o limite interno, para a vitrine e o WhatsApp.
+export async function consultarSeparacaoLoja(): Promise<boolean | null> {
+  if (!separacaoHabilitada()) return false;
+  if (!adminConfigurado()) return null;
+  const { data, error } = await createSupabaseAdminClient().rpc("separacao_loja_disponivel");
+  return error || typeof data !== "boolean" ? null : data;
+}
+
+export async function rede(destino?: "familia") {
   const pontos: Local[] = [];
   const saldos: Saldos = {};
   const reservados: Saldos = {};
   const falha = { pontos, saldos, reservados, direto: false, erro: true, agora: Date.now() };
+  // A equipe pode contar e corrigir o saldo sem publicá-lo no catálogo ou no bot.
+  if (destino === "familia" && !operacaoDisponivel()) return { ...falha, erro: false };
   if (!adminConfigurado()) return falha;
   const db = createSupabaseAdminClient();
   if ((await db.rpc("expirar_estoque")).error) return falha;

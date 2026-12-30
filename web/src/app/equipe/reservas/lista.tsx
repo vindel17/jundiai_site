@@ -13,7 +13,7 @@ import {
 import { rotuloEntrega } from "@/lib/reserva/entrega";
 import { type PerfilEquipe } from "@/lib/reserva/equipe";
 import { destinosDoLote } from "@/lib/reserva/gestao";
-import { kitCompleto, pecasDoKit, rotuloKit, rotuloTamanho } from "@/lib/reserva/kit";
+import { pecasDoKit, rotuloKit, rotuloTamanho } from "@/lib/reserva/kit";
 import { CANAIS_ORIGEM, rotuloCanal } from "@/lib/reserva/origem";
 import { STATUS_RESERVA, rotuloStatus } from "@/lib/reserva/status";
 import { adminConfigurado } from "@/lib/supabase/admin";
@@ -199,7 +199,7 @@ function Tabela({ linhas, lote }: { linhas: ReservaLinha[]; lote: boolean }) {
               </td>
               <td>
                 {linha.entrega
-                  ? rotuloEntrega(linha.entrega, kitCompleto(linha.tamanhos))
+                  ? rotuloEntrega(linha.entrega, linha.kit, linha.tamanhos)
                   : "Não informado"}
               </td>
             </tr>

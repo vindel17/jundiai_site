@@ -8,7 +8,6 @@ import { fotoDaPeca, fotoDoKit } from "@/lib/reserva/fotos";
 import {
   TAMANHOS_KIT,
   descricaoKit,
-  kitCompleto,
   pecasDoKit,
   resumoTamanhos,
   rotuloKit,
@@ -165,23 +164,20 @@ export async function perguntarAjuda(waId: string, dados: Dados): Promise<Result
 }
 
 export async function perguntarEntrega(waId: string, dados: Dados): Promise<ResultadoTurno> {
-  const tamanhos = tamanhosDosDados(dados);
-  await enviarPerguntaEntrega(waId, tamanhos ? kitCompleto(tamanhos) : true);
+  await enviarPerguntaEntrega(waId);
   return { passo: "reserva_entrega", dados };
 }
 
 /** Botões de casa ou loja, com a regra do frete. Usada também em "Minhas reservas". */
-export async function enviarPerguntaEntrega(waId: string, completo: boolean) {
+export async function enviarPerguntaEntrega(waId: string) {
   await enviarBotoes(
     waId,
     [
       "Como prefere receber?",
       "",
-      completo
-        ? "O kit completo tem entrega grátis em casa."
-        : regraDoFrete(),
+      regraDoFrete(),
       "",
-      "É só uma preferência: dá para mudar depois.",
+      "Você pode mudar essa preferência depois. O estoque e a entrega são conferidos na compra.",
     ].join("\n"),
     [
       { id: ENTREGA_CASA, titulo: "Receber em casa" },
@@ -211,9 +207,9 @@ export async function revisar(waId: string, dados: Dados): Promise<ResultadoTurn
       `Kit ${rotuloKit(kit).toLowerCase()}`,
       resumoTamanhos(kit, tamanhos),
       "",
-      `Como receber: ${rotuloEntrega(entrega, kitCompleto(tamanhos))}`,
+      `Como receber: ${rotuloEntrega(entrega, kitDosDados(dados), tamanhos)}`,
       "",
-      "A pré-reserva é gratuita: não tem pagamento agora e não obriga a compra. Os tamanhos podem mudar até 31 de dezembro, e a forma de receber, depois também.",
+      "A pré-reserva é gratuita e não obriga a compra. Ela salva suas escolhas sem separar peças ou confirmar entrega. Ajuste os tamanhos até 31 de dezembro. Você pode mudar a forma de receber depois.",
       "",
       "Quer que a Uniforme Jundiaí avise você por aqui quando o voucher liberar?",
     ].join("\n"),
@@ -251,7 +247,7 @@ export async function perguntarCorrecao(waId: string, dados: Dados): Promise<Res
     {
       id: `${COR}entrega`,
       titulo: "Como receber",
-      descricao: entrega && tamanhos ? rotuloEntrega(entrega, kitCompleto(tamanhos)) : undefined,
+      descricao: entrega && tamanhos ? rotuloEntrega(entrega, kitDosDados(dados), tamanhos) : undefined,
     },
   ]);
   return { passo: "reserva_corrigir", dados };

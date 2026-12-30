@@ -1,4 +1,4 @@
-export const FIM_RESERVA = new Date("2026-12-31T23:59:59.000-03:00");
+export const FIM_RESERVA = new Date("2026-12-31T23:59:59.999-03:00");
 
 /**
  * Grade do kit 2027. A compra avulsa continua na grade do catálogo, que inclui o 16.

@@ -4,7 +4,7 @@ import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Reserva Voucher",
-  description: `Separe o uniforme escolar de ${SITE.city} no tamanho certo, sem pagar agora.`,
+  description: `Confira os tamanhos e consulte a pré-reserva do uniforme escolar de ${SITE.city}.`,
 };
 
 export default function ReservaLayout({ children }: { children: React.ReactNode }) {

@@ -3,22 +3,23 @@ import { AppShell } from "@/components/app-shell";
 import { HomeHub } from "@/components/home/home-hub";
 import { SITE } from "@/lib/constants";
 import { lerContadorPublico } from "@/lib/reserva/contador-publico";
-import { COMPRAS_VOUCHER_LABEL } from "@/lib/voucher/fatos";
+import { campanha } from "@/lib/voucher/campanha";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: SITE.name,
-  description: `Reserve o uniforme escolar de ${SITE.city} no tamanho certo, sem pagar agora. As compras com o voucher começam em ${COMPRAS_VOUCHER_LABEL}.`,
+  title: "Uniforme escolar em Jundiaí 2027",
+  description: `Confira os tamanhos, escolha as peças, consulte sua reserva e saiba como usar o voucher da rede municipal de ${SITE.city}.`,
   alternates: { canonical: "/" },
 };
 
 export default async function HomePage() {
-  const total = await lerContadorPublico();
+  const etapa = campanha();
+  const total = etapa.fase === "reservas" ? await lerContadorPublico() : 0;
 
   return (
     <AppShell>
-      <HomeHub total={total} />
+      <HomeHub total={total} etapa={etapa} />
     </AppShell>
   );
 }

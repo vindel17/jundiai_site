@@ -2,6 +2,7 @@
 
 import { ESCOLAS_JUNDIAI } from "@/data/escolas";
 import { SITE } from "@/lib/constants";
+import { regraDoFrete } from "@/lib/reserva/entrega";
 import type { DeliveryOption } from "@/lib/pedido-state";
 
 type AlunoProps = {
@@ -45,15 +46,30 @@ export function AlunoStep({ alunoNome, escola, onNome, onEscola }: AlunoProps) {
 }
 
 type EntregaProps = {
+  direto: boolean;
   parceiros?: boolean;
   delivery: DeliveryOption;
   onDelivery: (value: DeliveryOption) => void;
 };
 
-export function EntregaStep({ delivery, onDelivery, parceiros }: EntregaProps) {
+export function EntregaStep({ direto, delivery, onDelivery, parceiros }: EntregaProps) {
   return (
     <>
       <div>
+        <button type="button"
+          className={`uj-option${delivery === "loja" || (!parceiros && delivery === "retirada") ? " active" : ""}`}
+          aria-pressed={delivery === "loja" || (!parceiros && delivery === "retirada")}
+          onClick={() => onDelivery("loja")}>
+          <span className="uj-radio" aria-hidden />
+          <span>
+            <span className="uj-option-title">Retirar na loja</span>
+            <span className="uj-option-sub">{SITE.enderecoLoja}</span>
+            <span className="uj-option-sub">
+              {direto && "Confira a opção de separar antes e pagar com o voucher na retirada. "}
+              Você também pode vir direto à loja, sem pedido e sem hora marcada.
+            </span>
+          </span>
+        </button>
         <button
           type="button"
           className={`uj-option${delivery === "entrega" ? " active" : ""}`}
@@ -64,12 +80,11 @@ export function EntregaStep({ delivery, onDelivery, parceiros }: EntregaProps) {
           <span>
             <span className="uj-option-title">Receber em casa</span>
             <span className="uj-option-sub">
-              Entregamos no seu endereço, em {SITE.city}
+              Entregamos no seu endereço, em {SITE.city}. {regraDoFrete()}
             </span>
-            <span className="uj-tag">mais escolhido</span>
           </span>
         </button>
-        <button
+        {parceiros && <button
           type="button"
           className={`uj-option${delivery === "retirada" ? " active" : ""}`}
           aria-pressed={delivery === "retirada"}
@@ -78,17 +93,13 @@ export function EntregaStep({ delivery, onDelivery, parceiros }: EntregaProps) {
           <span className="uj-radio" aria-hidden />
           <span>
             <span className="uj-option-title">
-              {parceiros
-                ? "Retirar em um ponto parceiro"
-                : "Combinar a retirada"}
+              Retirar em um ponto parceiro
             </span>
             <span className="uj-option-sub">
-              {parceiros
-                ? "Previsão de 1 dia útil após o pagamento"
-                : "A gente combina com você pelo WhatsApp"}
+              Escolha o ponto e aguarde a confirmação de chegada de todos os pacotes.
             </span>
           </span>
-        </button>
+        </button>}
       </div>
     </>
   );

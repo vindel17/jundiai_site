@@ -2,16 +2,18 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { consultarDisponibilidade } from "./ferramentas";
 import { afirmaEstoque, instrucoes, TEXTO_SEM_CONFIRMACAO, textoParaFamilia } from "./regras";
 
+vi.mock("@/lib/pontos/dados", () => ({ rede: async () => ({ direto: false, erro: true }) }));
+
 describe("regras do atendimento", () => {
-  it("não afirma estoque e inclui a base da loja", () => {
+  it("não afirma estoque sem a central e inclui a base da loja", async () => {
     const texto = instrucoes("Retirada na loja, de segunda a sexta.");
     expect(texto).toContain("Retirada na loja, de segunda a sexta.");
     expect(texto).toContain("15 de janeiro de 2027");
     expect(texto).toContain("CIJUN Benefícios");
     expect(texto).toContain("Não invente outra data");
     expect(texto).toContain("Não diga que a loja é a Prefeitura");
-    expect(consultarDisponibilidade({ peca: "camiseta", tamanho: "8" }).situacao).toBe("incompleta");
-    const consulta = consultarDisponibilidade({ peca: "camiseta-manga-curta", tamanho: "8" });
+    expect((await consultarDisponibilidade({ peca: "camiseta", tamanho: "8" })).situacao).toBe("incompleta");
+    const consulta = await consultarDisponibilidade({ peca: "camiseta-manga-curta", tamanho: "8" });
     expect(consulta.situacao).toBe("confirmar");
     expect(JSON.stringify(consulta)).not.toMatch(/em estoque|temos sim|esgotad/i);
   });

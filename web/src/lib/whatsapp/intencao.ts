@@ -3,6 +3,12 @@ import { MENSAGEM_AJUDA, MENSAGEM_SEPARAR } from "@/lib/constants";
 
 export const ID = {
   menuComprar: "menu.comprar",
+  menuPedido: "menu.pedido",
+  compraKit: "compra.kit",
+  compraAviso: "compra.aviso.",
+  compraTamanho: "compra.tamanho.",
+  compraCasa: "compra.casa.",
+  compraLoja: "compra.loja.",
   menuBeneficios: "menu.beneficios",
   menuReservar: "menu.reservar",
   menuMinhasReservas: "menu.minhas_reservas",
@@ -14,7 +20,7 @@ export const ID = {
   compraOutra: "compra.outra",
 } as const;
 
-function textoLimpo(entrada: string) {
+export function textoLimpo(entrada: string) {
   return entrada
     .normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "")
@@ -22,8 +28,32 @@ function textoLimpo(entrada: string) {
     .trim();
 }
 
+/** Casos que precisam ser conferidos por quem tem acesso ao pagamento ou à troca. */
+export function precisaConferencia(texto: string) {
+  const t = textoLimpo(texto);
+  if (/\b(ja paguei|ja foi pago|paguei|debitou|debitado|cobrou duas vezes|cobranca duplicada|pagamento (?:em duplicidade|duplicado|incerto))\b/.test(t)
+    || /\b(?:conferir|combinar) o pagamento do pedido\b/.test(t)) return "pagamento";
+  if (/\b(?:troca|trocar)\b.*\bpedido\s+#?[a-f0-9-]+\b/.test(t)) return "troca";
+  return null;
+}
+
+export function assuntoPedido(escolha: string | null, texto: string) {
+  if (escolha === ID.menuPedido) return "pedido";
+  if (escolha) return null;
+  const t = textoLimpo(texto);
+  if (/\b(troca|trocar|trocas|devolver|devolucao)\b/.test(t)) return "troca";
+  if (/\b(?:pagamento|como (?:faco (?:para|pra) )?pagar|posso pagar|pagar com (?:o )?voucher|qr code)\b/.test(t)) {
+    return "pagamento";
+  }
+  if (/\b(?:meus? pedidos?|andamento|rastrear|rastreio|pedido #|pront[oa]s? para retirar|ja (?:esta|ficou) pront[oa]|ja posso (?:buscar|retirar))\b/.test(t)
+    && !/\b(?:montar|fazer|finalizar|criar) (?:o )?meu pedido\b/.test(t)) return "pedido";
+  return null;
+}
+
 /** Textos prontos dos botões do site. Quem chega por eles vê o menu, não a IA. */
-const DO_SITE = new Set([MENSAGEM_AJUDA, MENSAGEM_SEPARAR].map(textoLimpo));
+const DO_SITE = new Set([
+  MENSAGEM_AJUDA, MENSAGEM_SEPARAR, "Quero separar o uniforme do meu filho",
+].map(textoLimpo));
 
 export function querMenu(escolha: string | null, texto: string) {
   if (escolha === "menu" || escolha === "voltar") return true;
@@ -72,6 +102,7 @@ export function escolheuComprar(escolha: string | null, texto: string) {
     t === "comprar" ||
     t.startsWith("comprar ") ||
     t.startsWith("quero comprar") ||
+    /\b(?:consultar estoque|ver estoque|pecas? avulsas?|so falta uma peca|consultar disponibilidade)\b/.test(t) ||
     t.includes("uniforme novo") ||
     t.includes("montar pedido") ||
     t.includes("montar meu pedido")
@@ -115,15 +146,15 @@ export function detectarModelo(escolha: string | null, texto: string): string | 
   const direto = CATALOGO.find((item) => textoLimpo(item.name) === t);
   if (direto) return direto.id;
 
-  if (/\bcami(seta)?s?\b/.test(t) && t.includes("longa")) {
+  if (/\b(?:cami(?:seta)?s?|camisas?|mangas?)\b/.test(t) && t.includes("longa")) {
     return "camiseta-manga-longa";
   }
-  if (/\bcami(seta)?s?\b/.test(t) && (t.includes("curta") || t.includes("manga curta"))) {
+  if (/\b(?:cami(?:seta)?s?|camisas?|mangas?)\b/.test(t) && t.includes("curta")) {
     return "camiseta-manga-curta";
   }
-  if (/\b(short[\s-]?saia|saia)\b/.test(t)) return "short-saia";
-  if (/\b(bermuda|short|shorts)\b/.test(t)) return "bermuda";
-  if (/\b(blusa|agasalho|casaco|blusao)\b/.test(t)) return "blusa";
+  if (/\b(shorts?[\s-]?saias?|saias?)\b/.test(t)) return "short-saia";
+  if (/\b(bermudas?|shorts?)\b/.test(t)) return "bermuda";
+  if (/\b(blusas?|agasalhos?|casacos?|blusao)\b/.test(t)) return "blusa";
   if (/\bcalcas?\b/.test(t)) return "calca";
   return null;
 }

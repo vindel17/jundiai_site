@@ -185,3 +185,55 @@ main.pontos {
 }
 .prazo-estoque strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
 .prazo-estoque span { flex: 1 1 10rem; font-size: .85rem; }
+
+.pontos label.marcacao {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.pontos label.marcacao input[type="checkbox"] {
+  width: 1.25rem;
+  height: 1.25rem;
+  flex-shrink: 0;
+}
+
+/* Jornada de um aluno. Cores e espaçamentos acompanham a vitrine. */
+.uj-revisao-cabecalho, .uj-receber, .uj-horarios, .uj-andamento {
+  display: grid; min-width: 0; gap: .75rem;
+}
+.uj-revisao-cabecalho p strong { color: var(--ink); font-size: 1.08rem; }
+.pontos .uj-salvamento { color: #08634f; font-size: .88rem; font-weight: 650; }
+.uj-etapas { display: flex; gap: .4rem; }
+.uj-etapas i { height: .3rem; flex: 1; border-radius: 2rem; background: var(--accent-dark); }
+.uj-etapas i[data-ativo="false"] { background: #dce7f0; }
+.pontos .uj-receber label {
+  grid-template-columns: 1.3rem 1fr; padding: .85rem;
+  gap: .7rem; border-radius: 1rem; border: 1px solid #bfd0df; cursor: pointer;
+}
+.pontos .uj-receber label[data-escolhida="true"] {
+  background: #eff7ff; border-color: var(--accent-dark); box-shadow: inset 0 0 0 1px var(--accent-dark);
+}
+.pontos .uj-receber input[type="radio"] {
+  appearance: auto; width: 1.15rem; height: 1.15rem; margin-top: .13rem; accent-color: var(--accent-dark);
+}
+.uj-receber label:has(:disabled) { background: #f5f7fb; cursor: default; color: var(--muted); }
+.uj-receber label span span { font-size: .87rem; display: block; color: #425974; font-weight: 400; }
+.pontos .uj-horarios, .uj-codigo-retirada {
+  border-radius: .95rem; padding: .9rem; background: #f0f6fc; border: 1px solid #d2e3f4;
+}
+.uj-horarios-campos { display: grid; gap: .6rem; grid-template-columns: repeat(auto-fit,minmax(min(100%,9.5rem),1fr)); }
+.pontos .uj-horarios button { font-size: .88rem; }
+.uj-andamento ol { list-style: none; display: flex; gap: .25rem; padding: 0; margin: .3rem 0; }
+.uj-andamento li { font-size: clamp(.66rem, 2.3vw, .8rem); flex: 1 1 auto; overflow-wrap: normal; color: #586c82; }
+.uj-andamento li::before { content: ""; display: block; margin-bottom: .3rem; border-radius: 1rem; height: .28rem; background: #dce7f0; }
+.uj-andamento li[data-feita="true"]::before { background: #168568; }
+.uj-andamento li[aria-current] { font-weight: 750; color: var(--accent-dark); }
+.uj-andamento li[aria-current]::before { background: var(--accent-dark); }
+.uj-codigo-retirada { background: #e8f8f2; color: #095d49; text-align: center; border-color: #95d5c1; }
+.uj-codigo-retirada .qr { gap: 0; margin: .5rem 0; }
+.uj-codigo-retirada code { font-size: 1.5rem; font-weight: 700; letter-spacing: .1rem; }
+.reserva-kit summary { cursor: pointer; color: var(--accent-dark); font-size: .9rem; font-weight: 600; }
+
+@media (max-width: 360px) {
+  .uj-andamento ol { display: grid; grid-template-columns: repeat(3,1fr); gap: .5rem; }
+}

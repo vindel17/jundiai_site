@@ -11,6 +11,7 @@ import type { Origem } from "@/lib/reserva/origem";
 import { enviarBotoes, enviarLista, enviarTexto } from "../enviar";
 import { querContinuarReserva, querMenu } from "../intencao";
 import { mostrarMenu } from "../menu";
+import { urlSite } from "../site";
 import { dadoTexto, type ResultadoTurno, type Sessao } from "../sessao";
 import type { EntradaUsuario } from "../tipos";
 import {
@@ -69,7 +70,7 @@ export async function iniciarReserva(
   if (!reservaAberta()) {
     await enviarTexto(
       sessao.waId,
-      "As pré-reservas foram até 31 de dezembro. Se você já reservou, o aviso de janeiro chega nesta conversa.",
+      `As pré-reservas terminaram em 31 de dezembro. Consulte sua reserva em ${urlSite("/conta")} ou escolha as peças sem reserva em ${urlSite("/comprar")}.`,
     );
     return mostrarMenu(sessao);
   }
@@ -91,7 +92,7 @@ export async function iniciarReserva(
   return perguntarEscola(
     sessao.waId,
     guardarOrigem(origem),
-    "Quer evitar filas e a correria de procurar uniforme na volta às aulas? Reserve grátis: a gente deixa o kit do aluno separado para quando o voucher liberar. Você pode pedir um aviso por aqui e decidir depois se quer comprar.",
+    "Quer evitar filas e a correria de procurar uniforme na volta às aulas? A pré-reserva gratuita guarda as escolhas do aluno para você conferir quando o voucher liberar. Você pode pedir um aviso por aqui e decidir depois se quer comprar.",
   );
 }
 

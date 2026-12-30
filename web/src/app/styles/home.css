@@ -1,4 +1,4 @@
-/* Home — reserva do kit. O bloco de compra volta quando houver peça à venda. */
+/* Home da campanha de uniformes. */
 
 .home-page {
   padding: 0 0 2rem;
@@ -95,7 +95,25 @@
   background: #e8f1fc;
 }
 
-.home-tag {
+.home-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin-top: .8rem;
+  font-size: .87rem;
+  font-weight: 600;
+  color: var(--accent-dark);
+}
+
+.home-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.home-path .home-tag {
   display: inline-flex;
   padding: 0.2rem 0.5rem;
   border-radius: 999px;
@@ -105,6 +123,13 @@
   font-weight: 700;
   letter-spacing: 0.01em;
   text-transform: uppercase;
+  white-space: nowrap;
+}
+
+@media (max-width: 350px) {
+  .home-path .home-tag {
+    display: none;
+  }
 }
 
 /* ---------- Como funciona ---------- */

@@ -5,6 +5,9 @@ import { FotoPeca } from "@/app/reserva/reserva-pecas";
 import { DOMINIO_PADRAO } from "@/lib/config-publica";
 import { TAMANHOS_KIT } from "@/lib/reserva/kit";
 import { gradeDaPeca } from "@/lib/reserva/medidas";
+import { campanha } from "@/lib/voucher/campanha";
+
+export const dynamic = "force-dynamic";
 
 const TITULO = "Como escolher o tamanho do uniforme escolar de Jundiaí";
 const DESCRICAO = "Compare uma roupa que já serve com as tabelas em centímetros do kit da rede municipal de Jundiaí 2027.";
@@ -23,6 +26,7 @@ const PECAS = [
 ] as const;
 
 export default function GuiaDeTamanhosPage() {
+  const etapa = campanha();
   return (
     <AppShell largo>
       <main className="uj-page">
@@ -69,10 +73,12 @@ export default function GuiaDeTamanhosPage() {
             );
           })}
 
-          <h2>Short-saia</h2>
-          <p>A tabela da short-saia ainda está em conferência. Se tiver dúvida sobre essa peça, peça ajuda pelo WhatsApp da loja.</p>
-          <p>Na pré-reserva, você pode escolher um tamanho para cada peça do kit.</p>
-          <Link className="btn-primary" href="/reserva">Reservar uniforme</Link>
+          <h2>Short-saia e tamanho 16</h2>
+          <p>As medidas da short-saia e do tamanho 16 ainda estão em conferência. O 16 aparece na escolha de peças avulsas.
+            Se tiver dúvida, fale com a gente pelo WhatsApp ou venha provar na loja, sem hora marcada.</p>
+          <p>Você pode escolher um tamanho diferente para cada peça.</p>
+          <p><Link className="btn-primary" href={etapa.href}>{etapa.acao}</Link></p>
+          <p><Link className="underline" href="/conta">Já reservei e quero conferir os tamanhos</Link></p>
         </article>
       </main>
     </AppShell>

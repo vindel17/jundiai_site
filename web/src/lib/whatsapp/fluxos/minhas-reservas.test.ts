@@ -111,6 +111,25 @@ afterEach(() => {
 });
 
 describe("minhas reservas pelo WhatsApp", () => {
+  it("mantém a consulta sem oferecer edição ou aviso após a data de compras", async () => {
+    vi.setSystemTime(new Date("2027-01-15T12:00:00-03:00"));
+    const resposta = await enviar({ escolha: "menu.minhas_reservas" });
+    const texto = resposta.map((mensagem) => mensagem.texto).join("\n");
+    expect(texto).toContain("*Lucas*");
+    expect(texto).toContain("/conta");
+    expect(texto).not.toContain("QUERO O AVISO");
+    expect(ids(ultima(resposta))).not.toContain("minhas.c.calca");
+    expect(simulado.atualizar).not.toHaveBeenCalled();
+  });
+
+  it("leva quem está sem reserva direto ao catálogo em janeiro", async () => {
+    vi.setSystemTime(new Date("2027-01-03T12:00:00-03:00"));
+    simulado.linhas = [];
+    const resposta = await enviar({ escolha: "menu.minhas_reservas" });
+    expect(resposta[0].texto).toContain("/comprar");
+    expect(ids(ultima(resposta))).not.toContain("menu.reservar");
+  });
+
   it("aparece no menu", async () => {
     const menu = ultima(await enviar({ texto: "oi" }));
     expect(ids(menu)).toContain("menu.minhas_reservas");
@@ -150,13 +169,13 @@ describe("minhas reservas pelo WhatsApp", () => {
     expect(passo()).toBe("minhas_fim");
   });
 
-  it("avisa que a entrega passa a ter frete sem antecipar valores", async () => {
+  it("mantém a entrega grátis sem a blusa acima do valor mínimo", async () => {
     simulado.linhas = [reserva({ entrega: "casa" })];
     await enviar({ escolha: "menu.minhas_reservas" });
     await enviar({ escolha: "minhas.c.blusa" });
     const pronto = ultima(await enviar({ escolha: "reserva.sem" }));
     expect(pronto.texto).toContain("Blusa de frio: sem esta peça");
-    expect(pronto.texto).toContain("Receber em casa, com frete a consultar");
+    expect(pronto.texto).toContain("Receber em casa, com entrega grátis");
     expect(pronto.texto).not.toContain("R$");
   });
 

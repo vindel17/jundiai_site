@@ -1,38 +1,28 @@
 "use client";
 
 import { GUIA_TAMANHOS } from "@/data/catalogo";
+import Link from "next/link";
+import { getWhatsAppUrl } from "@/lib/constants";
 
-type Props = {
-  fotoNome?: string;
-  onFoto: (name?: string) => void;
-};
-
-export function SizeGuide({ fotoNome, onFoto }: Props) {
+export function SizeGuide() {
+  const ajuda = getWhatsAppUrl("Quero ajuda para comparar as medidas de uma peça de uniforme.");
   return (
     <div className="uj-size-help">
       <div className="uj-photo">
-        <span className="uj-photo-icon" aria-hidden>
-          📷
-        </span>
         <span className="uj-photo-text">
-          <strong>Não sabe o tamanho? Mande uma foto</strong>
-          {fotoNome
-            ? `Foto enviada: ${fotoNome}. A gente confere e responde o tamanho certo.`
-            : "Fotografe uma peça que já serve, aberta sobre a mesa, com uma folha de caderno do lado. A gente mede pela foto e diz o tamanho certo."}
+          <strong>Em dúvida sobre o tamanho?</strong>
+          Compare uma roupa que já serve com o{" "}
+          <Link className="uj-link" href="/guia-de-tamanhos" target="_blank" rel="noopener">guia em centímetros</Link>.
+          {ajuda !== "#" && (
+            <> Para pedir ajuda, <a className="uj-link" href={ajuda} target="_blank" rel="noopener noreferrer">abra o WhatsApp</a>{" "}
+              e anexe uma foto só da peça, sem a criança nem dados de identificação.</>
+          )}
         </span>
-        <label className="uj-photo-btn">
-          {fotoNome ? "Trocar" : "Enviar foto"}
-          <input
-            type="file"
-            accept="image/*"
-            onChange={(e) => onFoto(e.target.files?.[0]?.name)}
-          />
-        </label>
       </div>
 
       <p className="uj-promise">
-        <strong>Errou o tamanho?</strong> É só manter a etiqueta na peça. A
-        gente solicita a retirada e entrega a outra no tamanho certo.
+        <strong>Precisa trocar?</strong> Guarde a etiqueta na peça e consulte as opções em{" "}
+        <Link href="/conta/pedidos" className="uj-link">Pedidos, retiradas e trocas</Link>.
       </p>
 
       <details className="uj-help">
@@ -59,8 +49,7 @@ export function SizeGuide({ fotoNome, onFoto }: Props) {
             </tbody>
           </table>
           <p className="uj-help-note">
-            A tabela é só uma referência. O jeito mais certo é a foto da peça
-            que já serve.
+            A altura é uma referência. Confira também as medidas de uma peça que já serve.
           </p>
         </div>
       </details>

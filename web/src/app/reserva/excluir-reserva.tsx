@@ -19,7 +19,7 @@ export function ExcluirReserva({ id, aluno }: { id: string; aluno: string }) {
         onClick={(evento) => {
           if (pendente) return;
           const certeza = window.confirm(
-            `Excluir a reserva de ${aluno}? Ela sai da sua conta.`,
+            `Excluir a reserva de ${aluno}? Ela sai da sua conta. Essa ação não cancela pedidos já enviados.`,
           );
           if (!certeza) evento.preventDefault();
         }}

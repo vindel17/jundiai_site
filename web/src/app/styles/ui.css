@@ -159,7 +159,7 @@
   }
 
   .uj-nav a {
-    padding-inline: .55rem;
+    padding-inline: clamp(.22rem, 1.4vw, .55rem);
     font-size: .78rem;
   }
 }

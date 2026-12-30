@@ -7,9 +7,10 @@ import { getWhatsAppUrl, MENSAGEM_AJUDA, SITE } from "@/lib/constants";
 import { trackEvent } from "@/lib/utm";
 
 const NAV = [
-  { href: "/reserva", label: "Reserva Voucher", curto: "Reserva" },
-  { href: "/voucher-uniforme-jundiai", label: "Como funciona o voucher?", curto: "Voucher" },
-  { href: "/conta", label: "Minha conta", curto: "Minha conta" },
+  { href: "/comprar", label: "Uniformes", curto: "Uniformes" },
+  { href: "/reserva", label: "Reservas", curto: "Reservas" },
+  { href: "/voucher-uniforme-jundiai", label: "Como usar o voucher", curto: "Voucher" },
+  { href: "/conta", label: "Minha conta", curto: "Conta" },
 ] as const;
 
 const MOSAIC = [
@@ -25,7 +26,7 @@ const MOSAIC = [
 const SUBTITULOS: readonly (readonly [string, string])[] = [
   ["/conta/avaliar", "Avaliar compra"],
   ["/conta", "Minha conta"],
-  ["/reserva", "Separe sem pagar agora"],
+  ["/reserva", "Reservas de uniforme"],
   ["/comprar", "Loja de uniformes"],
   ["/pedido", "Loja de uniformes"],
   ["/entrar", "Entrar"],

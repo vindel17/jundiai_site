@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { acessoEquipe } from "@/app/equipe/acesso";
+import { comprasAbertas } from "@/lib/reserva/pedido";
 import {
   envioVoucherConfigurado,
   enviarLoteVoucher,
@@ -15,6 +16,7 @@ async function autorDoAviso(formData: FormData) {
   const acesso = await acessoEquipe(PAGINA);
   if (acesso.tipo !== "ok" || !acesso.perfis.includes("admin")) redirect(PAGINA);
   if (!envioVoucherConfigurado()) redirect(PAGINA + "?resultado=indisponivel");
+  if (!comprasAbertas()) redirect(PAGINA + "?resultado=aguardar");
   if (formData.get("liberado") !== "sim") redirect(PAGINA + "?resultado=confirmar");
   return acesso.autor;
 }
@@ -32,11 +34,15 @@ export async function prepararFilaVoucher(quantidade: number, formData: FormData
 
 export async function dispararLoteVoucher(ids: string[], formData: FormData) {
   const autor = await autorDoAviso(formData);
-  const lote = await enviarLoteVoucher(autor, ids).catch((erro: unknown) => {
+  const informado = formData.get("limite");
+  if (typeof informado !== "string" || !/^[1-9]\d?$/.test(informado) ||
+      Number(informado) > Math.min(ids.length, 40)) redirect(PAGINA + "?resultado=limite");
+  // Se uma família sair da fila, o banco a ignora. Não puxar outra sem confirmação.
+  const lote = await enviarLoteVoucher(autor, ids.slice(0, Number(informado))).catch((erro: unknown) => {
     console.error("Falha no lote do aviso do voucher", erro);
     return null;
   });
-  const resultado = !lote || lote.interrompido ? "interrompido" : "processado";
+  const resultado = !lote || lote.interrompido ? "interrompido" : lote.iniciados ? "processado" : "atualizar";
   redirect(PAGINA + "?resultado=" + resultado);
 }
 

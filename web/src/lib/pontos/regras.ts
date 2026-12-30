@@ -1,6 +1,7 @@
 import { jornada } from "./jornada";
 import { z } from "zod";
 import { getCatalogItem, TAMANHOS } from "@/data/catalogo";
+import { freteDaFamilia } from "@/lib/reserva/entrega";
 
 const id = z.uuid();
 const ponto = z.object({ ponto: id });
@@ -53,11 +54,16 @@ export const operacoes = {
   sair: ponto,
   encerrar: ponto,
   abrir_estoque: z.object({}),
+  limite_loja: z.object({
+    quantidade: z.string().trim().regex(/^\d{1,6}$/).transform(Number).pipe(z.number().int().max(100000)),
+  }),
   conferir: pagamento,
   finalizar_direto: z.object({ venda: id }),
   pedido: pagamento
     .extend({
       reservaId: id.optional(),
+      versao: z.coerce.number().int().min(0).max(2147483647).optional(),
+      janela: id.optional(),
       canal: z.enum(["ponto", "loja", "casa"]).default("ponto"),
       aluno: campo.min(1),
       escola: campo,
@@ -75,12 +81,21 @@ export const operacoes = {
         .pipe(itens),
     })
     .refine(x => (x.canal === "ponto") === !!x.ponto, "Confira a forma de recebimento.")
-    .transform((x) => ({
-      ...x,
-      total: x.itens.reduce((a, i) => a + i.qty * i.preco, 0),
-    })),
-  pagar: pagamento.extend({ quantidade: z.coerce.number().int().min(1).max(100) }),
-  cancelar: pagamento,
+    .refine(x => x.canal !== "loja" || !x.janela, "A retirada é livre. Reabra a lista para confirmar.")
+    .transform((x) => {
+      const subtotal = x.itens.reduce((a, i) => a + i.qty * i.preco, 0);
+      const frete = freteDaFamilia(subtotal, x.canal === "casa");
+      return { ...x, frete, total: subtotal + frete };
+    }),
+  pagar: pagamento.extend({
+    quantidade: z.coerce.number().int().min(1).max(100),
+    pixFrete: z.literal("sim").optional(),
+  }),
+  cancelar: pagamento.extend({
+    etapa: z.enum(["fila", "separacao", "ocorrencia", "pronto"]).optional(),
+    devolvido: z.literal("sim").optional(),
+    semDebito: z.literal("sim").optional(),
+  }),
   desistir: venda,
   concluir: venda,
   trocar: venda.extend({ descricao: campo }),

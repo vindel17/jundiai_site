@@ -23,7 +23,7 @@ const OPCOES_KIT: { kit: KitGenero; catalogoId: string; nome: string }[] = [
 ];
 
 const OPCOES_ENTREGA = [
-  { valor: "casa", nome: "Receber em casa", detalhe: "Grátis com o kit completo" },
+  { valor: "casa", nome: "Receber em casa", detalhe: "Frete conforme o valor das peças" },
   { valor: "loja", nome: "Retirar na loja", detalhe: "Sem custo" },
 ];
 

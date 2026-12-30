@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { acessoEquipe } from "@/app/equipe/acesso";
 import { NavAdmin } from "@/app/equipe/nav-admin";
 import { Avisos } from "@/app/equipe/reservas/avisos";
@@ -53,7 +54,11 @@ export default async function ReservasPage({
       {acesso.tipo === "ok" ? (
         <>
           <p className="equipe-lead">Seu acesso: {rotuloPerfis(acesso.perfis)}.</p>
-          {pode(acesso.perfis, "metricas") ? <NavAdmin atual="/equipe/reservas" /> : null}
+          {pode(acesso.perfis, "metricas") ? <NavAdmin atual="/equipe/reservas" /> : (
+            <nav className="equipe-paginacao">
+              <Link href="/equipe/listas">Conferir lista</Link>
+            </nav>
+          )}
           {pode(acesso.perfis, "contador") ? <ContadorAdmin resultado={bruto.contador} /> : null}
           <Avisos aviso={bruto} />
           <Lista filtro={filtro} perfis={acesso.perfis} />

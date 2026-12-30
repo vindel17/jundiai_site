@@ -1,8 +1,10 @@
+import { MINIMO_FRETE_GRATIS } from "@/lib/reserva/entrega";
 import Image from "next/image";
 import { formatBRL, getCatalogItem } from "@/data/catalogo";
 import { calcTotalCents, splitLines, type PedidoLine } from "@/lib/pedido-state";
+import type { Saldos } from "@/lib/pontos/regras";
 
-function ResumoLine({ line }: { line: PedidoLine }) {
+function ResumoLine({ line, saldo }: { line: PedidoLine; saldo?: number }) {
   const item = getCatalogItem(line.itemId);
 
   return (
@@ -19,37 +21,49 @@ function ResumoLine({ line }: { line: PedidoLine }) {
           {line.qty === 1 ? "unidade" : "unidades"}
           {item && !line.aguardando && line.qty > 1 && ` · ${formatBRL(item.priceCents)} cada`}
         </span>
+        {saldo !== undefined && saldo < line.qty && (
+          <span className="uj-resumo-falta">
+            {saldo ? (saldo === 1 ? "Só 1 disponível" : `Só ${saldo} disponíveis`) : "Sem estoque"}
+          </span>
+        )}
       </span>
       <strong>{line.aguardando || !item ? "Fila de aviso" : formatBRL(item.priceCents * line.qty)}</strong>
     </li>
   );
 }
 
-export function ResumoPecas({ linhas, frete = 0 }: { linhas: PedidoLine[]; frete?: number }) {
+export function ResumoPecas({ linhas, frete = 0, casa, saldos }: {
+  linhas: PedidoLine[]; frete?: number; casa?: boolean; saldos?: Saldos;
+}) {
   const { comprando, aguardando } = splitLines(linhas);
+  const subtotal = calcTotalCents(comprando);
+  const falta = saldos && comprando.some(l => (saldos[l.itemId + ":" + l.tamanho] ?? 0) < l.qty);
   return (
     <>
       <ul className="uj-resumo-list">
         {comprando.map((line) => (
-          <ResumoLine key={`${line.itemId}-${line.tamanho}`} line={line} />
+          <ResumoLine key={`${line.itemId}-${line.tamanho}`} line={line}
+            saldo={saldos ? (saldos[line.itemId + ":" + line.tamanho] ?? 0) : undefined} />
         ))}
       </ul>
 
+      {casa && subtotal > 0 && !frete && <p className="uj-help-note">Entrega grátis</p>}
       {frete > 0 && (
         <div className="uj-resumo-meta">
-          <span>Peças · {formatBRL(calcTotalCents(comprando))}</span>
-          <span>Frete · {formatBRL(frete)}</span>
+          <span>Peças · {formatBRL(subtotal)}</span>
+          <span>Frete por Pix · {formatBRL(frete)}</span>
+          <span>Faltam {formatBRL(MINIMO_FRETE_GRATIS - subtotal)} em peças para ter entrega grátis.</span>
         </div>
       )}
       <div className="uj-resumo-total">
-        <span>Total</span>
-        <span>{formatBRL(calcTotalCents(comprando) + frete)}</span>
+        <span>{falta ? "Valor da lista" : "Total"}</span>
+        <span>{formatBRL(subtotal + frete)}</span>
       </div>
 
       {aguardando.length > 0 ? (
         <>
           <p className="uj-waiting-title">
-            Avisamos você quando estes tamanhos chegarem
+            Tamanhos em espera · consulte a equipe para solicitar um aviso
           </p>
           <ul className="uj-resumo-list">
             {aguardando.map((line) => (

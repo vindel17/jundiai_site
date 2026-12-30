@@ -29,7 +29,7 @@ describe("Pedidos com reserva de estoque", () => {
     });
     expect(r).toMatchObject({ canal, total: 19430 });
     expect(r).not.toHaveProperty("expira_em");
-    expect(r).not.toHaveProperty("frete");
+    expect(r.frete).toBe(0);
     expect(r).not.toHaveProperty("indicada");
   });
   it("exige um ponto válido na retirada pelo parceiro", () => {

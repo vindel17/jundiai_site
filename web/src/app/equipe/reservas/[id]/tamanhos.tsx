@@ -1,7 +1,7 @@
 import { salvarReserva } from "@/app/equipe/reservas/acoes";
 import { type ReservaLinha } from "@/lib/reserva/consultas";
 import { rotuloEntrega } from "@/lib/reserva/entrega";
-import { SEM_PECA, TAMANHOS_KIT, kitCompleto, pecasDoKit, rotuloTamanho } from "@/lib/reserva/kit";
+import { SEM_PECA, TAMANHOS_KIT, pecasDoKit, rotuloTamanho } from "@/lib/reserva/kit";
 
 export function Tamanhos({ reserva, aberta }: { reserva: ReservaLinha; aberta: boolean }) {
   const pecas = pecasDoKit(reserva.kit);
@@ -17,7 +17,7 @@ export function Tamanhos({ reserva, aberta }: { reserva: ReservaLinha; aberta: b
         <li>
           Como receber:{" "}
           {reserva.entrega
-            ? rotuloEntrega(reserva.entrega, kitCompleto(reserva.tamanhos))
+            ? rotuloEntrega(reserva.entrega, reserva.kit, reserva.tamanhos)
             : "não informado"}
         </li>
       </ul>

@@ -5,12 +5,17 @@ import {
   CATALOGO,
   TAMANHOS,
   describeDisponibilidade,
+  formatBRL,
   getDisponibilidade,
   type Tamanho,
 } from "@/data/catalogo";
-import type { DraftMap } from "@/lib/pedido-rascunho";
+import { QTD_MAX, type DraftMap } from "@/lib/pedido-rascunho";
+import { eTamanhoKit } from "@/lib/reserva/kit";
+import { rotuloMedida } from "@/lib/reserva/medidas";
+import { COMPRAS_VOUCHER_LABEL } from "@/lib/voucher/fatos";
 
 type Props = {
+  aberta: boolean;
   saldos?: Record<string, number>;
   draft: DraftMap;
   showSizeWarning: boolean;
@@ -19,7 +24,14 @@ type Props = {
   onTamanho: (id: string, tamanho: Tamanho) => void;
 };
 
+function descricaoDoSaldo(saldo: number, qtd: number) {
+  if (saldo <= 0) return "Sem estoque. Peça um aviso no resumo.";
+  if (saldo < qtd) return `Há ${saldo} em estoque. Você escolheu ${qtd}. Revise a quantidade.`;
+  return saldo === 1 ? "1 disponível na central" : `${saldo} disponíveis na central`;
+}
+
 export function PedidoItemList({
+  aberta,
   saldos,
   draft,
   showSizeWarning,
@@ -41,12 +53,16 @@ export function PedidoItemList({
         const disponibilidade = row.tamanho
           ? getDisponibilidade(item.id, row.tamanho)
           : null;
-        const aguardando = disponibilidade?.status === "espera";
+        const aguardando = !saldos && disponibilidade?.status === "espera";
+        const medida = eTamanhoKit(row.tamanho) ? rotuloMedida(item.id, row.tamanho) : "";
+        const status = saldo === undefined ? disponibilidade?.status :
+          saldo < row.qty ? "encomenda" : "pronta";
 
         return (
           <li
             key={item.id}
             id={`item-${item.id}`}
+            tabIndex={-1}
             className={`uj-product${row.selected ? " selected" : ""}`}
           >
             <div className="uj-product-main">
@@ -77,26 +93,32 @@ export function PedidoItemList({
             </div>
 
             {row.selected ? (
-              <div className="uj-product-detail" id={detailId}>
-                <p className="uj-detail-label">Qual o tamanho?</p>
+              <div className="uj-product-detail" id={detailId} tabIndex={-1}>
+                <p className="uj-detail-label">{item.name} · {formatBRL(item.priceCents)} por peça</p>
+                <p className="uj-detail-label">{saldos ? "Tamanho e estoque na central" : "Qual o tamanho?"}</p>
                 <div
-                  className="uj-sizes"
+                  className={saldos ? "uj-sizes uj-sizes-stock" : "uj-sizes"}
                   role="group"
                   aria-label={`Tamanho de ${item.name}`}
                 >
                   {TAMANHOS.map((t) => {
-                    const situacao = getDisponibilidade(item.id, t);
+                    const disponiveis = saldos ? (saldos[item.id + ":" + t] ?? 0) : undefined;
+                    const classe = disponiveis === undefined ? getDisponibilidade(item.id, t).status :
+                      disponiveis ? "com-saldo" : "sem-saldo";
                     return (
                       <button
                         key={t}
                         type="button"
-                        className={`uj-size uj-size-${situacao.status}${
+                        className={`uj-size uj-size-${classe}${
                           row.tamanho === t ? " active" : ""
                         }`}
                         aria-pressed={row.tamanho === t}
                         onClick={() => onTamanho(item.id, t)}
                       >
                         {t}
+                        {disponiveis !== undefined && (
+                          <small>{disponiveis ? `${disponiveis} un.` : "Em falta"}</small>
+                        )}
                       </button>
                     );
                   })}
@@ -108,15 +130,19 @@ export function PedidoItemList({
 
                 {disponibilidade ? (
                   <p
-                    className={`uj-availability uj-availability-${disponibilidade.status}`}
+                    role="status"
+                    className={`uj-availability uj-availability-${status}`}
                   >
-                    {saldo === undefined
+                    {!aberta ? `Lista para consulta. Compras com voucher a partir de ${COMPRAS_VOUCHER_LABEL}.`
+                      : saldo === undefined
                       ? describeDisponibilidade(disponibilidade)
-                      : saldo > 0
-                        ? saldo + (saldo === 1 ? " disponível na central" : " disponíveis na central")
-                        : "Sem estoque. Peça um aviso no resumo."}
+                      : descricaoDoSaldo(saldo, row.qty)}
                   </p>
                 ) : null}
+
+                {row.tamanho && <p className="uj-product-hint">
+                  {medida || "Medidas em conferência. Podemos ajudar você na loja ou pelo WhatsApp."}
+                </p>}
 
                 <div className="uj-qty-row">
                   <div className="uj-qty">
@@ -134,6 +160,7 @@ export function PedidoItemList({
                     <button
                       type="button"
                       aria-label={`Aumentar quantidade de ${item.name}`}
+                      disabled={row.qty >= QTD_MAX}
                       onClick={() => onQty(item.id, 1)}
                     >
                       +

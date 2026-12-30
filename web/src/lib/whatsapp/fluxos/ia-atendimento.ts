@@ -1,9 +1,10 @@
 import { abrirFila, registrarRespostaBot, TEXTO_FILA } from "../atendimento";
+import { reservaAberta } from "@/lib/reserva/kit";
 import { avisarFila } from "../fila-aviso";
 import { enviarBotoes, enviarTexto } from "../enviar";
 import { lerBaseBot } from "../ia/base";
 import { completar } from "../ia/claude";
-import { consultarDisponibilidade, registrarAviso } from "../ia/ferramentas";
+import { consultarDisponibilidade } from "../ia/ferramentas";
 import { comHistorico, historicoDe, paraModelo, type TurnoIa } from "../ia/historico";
 import { instrucoes, SAUDACAO, textoParaFamilia } from "../ia/regras";
 import { ID } from "../intencao";
@@ -19,6 +20,7 @@ type Turno = {
   emFila: boolean;
   chamouEquipe: boolean;
   erroFila: unknown;
+  consultas: Set<string>;
 };
 
 /** Dados de outro fluxo não entram no histórico da IA. O rascunho da reserva volta pelo agente. */
@@ -28,7 +30,9 @@ function dadosDaIa(sessao: Sessao) {
 
 export async function abrirIa(sessao: Sessao): Promise<ResultadoTurno> {
   await enviarBotoes(sessao.waId, SAUDACAO, [
-    { id: ID.menuReservar, titulo: "Reservar uniforme" },
+    reservaAberta()
+      ? { id: ID.menuReservar, titulo: "Reservar uniforme" }
+      : { id: ID.menuComprar, titulo: "Escolher peças" },
     { id: ID.iaPessoa, titulo: "Falar com pessoa" },
   ]);
   return {
@@ -41,8 +45,11 @@ export async function abrirIa(sessao: Sessao): Promise<ResultadoTurno> {
 }
 
 async function executar(turno: Turno, nome: string, entrada: Record<string, unknown>) {
-  if (nome === "consultar_disponibilidade") return JSON.stringify(consultarDisponibilidade(entrada));
-  if (nome === "registrar_aviso") return JSON.stringify(await registrarAviso(turno.waId, entrada));
+  if (nome === "consultar_disponibilidade") {
+    const resultado = await consultarDisponibilidade(entrada);
+    if (resultado.situacao !== "incompleta") turno.consultas.add(resultado.texto);
+    return JSON.stringify(resultado);
+  }
   if (nome === "chamar_equipe") {
     try {
       if (!turno.emFila) await entrarNaFila(turno.waId, turno.mensagemId, turno.pergunta);
@@ -98,6 +105,7 @@ export async function continuarIa(
     emFila,
     chamouEquipe: false,
     erroFila: null,
+    consultas: new Set(),
   };
   try {
     const base = await lerBaseBot().catch((erro: unknown) => {
@@ -111,7 +119,8 @@ export async function continuarIa(
     });
     if (turno.erroFila) throw turno.erroFila;
 
-    let texto = textoParaFamilia(resultado.texto);
+    // O modelo interpreta a pergunta. Só o sistema informa a disponibilidade.
+    let texto = [...turno.consultas].join("\n\n") || textoParaFamilia(resultado.texto, pergunta);
     if (!texto && turno.chamouEquipe && !emFila) texto = TEXTO_FILA;
     if (texto) await enviarTexto(sessao.waId, texto);
     if (texto && (emFila || turno.chamouEquipe)) {

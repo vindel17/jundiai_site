@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { campanha } from "@/lib/voucher/campanha";
 import { AppShell } from "@/components/app-shell";
 import { DOMINIO_PADRAO } from "@/lib/config-publica";
 import {
@@ -16,10 +17,12 @@ import {
   VALOR_KIT_MASCULINO,
 } from "@/lib/voucher/fatos";
 
-const TITULO = `Voucher Uniforme Escolar Jundiaí 2027: compras a partir de ${COMPRAS_VOUCHER_LABEL}`;
+export const dynamic = "force-dynamic";
+
+const TITULO = "Voucher do uniforme escolar de Jundiaí 2027";
 const DESCRICAO = `A Prefeitura de Jundiaí informou que as compras com o crédito do uniforme escolar começam em ${COMPRAS_VOUCHER_LABEL}, pelo aplicativo ${APLICATIVO_VOUCHER}.`;
-const TITULO_SEO = "Voucher Uniforme Jundiaí 2027: compras em 15 de janeiro";
-const DESCRICAO_SEO = `O voucher de uniforme escolar de Jundiaí 2027 libera as compras em ${COMPRAS_VOUCHER_LABEL}. Veja valores, o aplicativo ${APLICATIVO_VOUCHER} e faça a pré-reserva gratuita.`;
+const TITULO_SEO = "Voucher do uniforme escolar em Jundiaí 2027 | Como comprar";
+const DESCRICAO_SEO = `Veja os valores, as peças autorizadas e como usar o aplicativo ${APLICATIVO_VOUCHER} em lojas credenciadas de Jundiaí a partir de ${COMPRAS_VOUCHER_LABEL}.`;
 
 export const metadata: Metadata = {
   title: { absolute: TITULO_SEO },
@@ -29,6 +32,8 @@ export const metadata: Metadata = {
 };
 
 export default function VoucherUniformeJundiaiPage() {
+  const etapa = campanha();
+  const aberta = etapa.fase === "reservas";
   return (
     <AppShell largo>
       <main className="uj-page">
@@ -36,10 +41,11 @@ export default function VoucherUniformeJundiaiPage() {
           <h1 className="uj-page-title">{TITULO}</h1>
           <p className="uj-page-lead">{DESCRICAO}</p>
           <p>
-            <em>Informações atualizadas em <time dateTime={CONSULTA_OFICIAL}>{CONSULTA_OFICIAL_LABEL}</time>, com base na página do Kit Escolar e no anúncio de 5 de dezembro de 2026.</em>
+            <em>Informações atualizadas em <time dateTime={CONSULTA_OFICIAL}>{CONSULTA_OFICIAL_LABEL}</time>, com base no Kit Escolar e nos comunicados da Prefeitura.</em>
           </p>
 
-          <p><Link className="btn-primary" href="/reserva">Fazer pré-reserva gratuita</Link></p>
+          <p><Link className="btn-primary" href={etapa.href}>{etapa.acao}</Link></p>
+          <p><Link className="underline" href="/conta">Já reservei e quero consultar meu kit</Link></p>
           <p>A pré-reserva é opcional e não substitui o cadastro oficial do benefício.</p>
 
           <h2>O que é o voucher de uniforme escolar de Jundiaí?</h2>
@@ -92,34 +98,19 @@ export default function VoucherUniformeJundiaiPage() {
           </ul>
           <p>Essa lista é a sugestão da Prefeitura. A família pode ajustar a composição dentro do valor e das peças autorizadas.</p>
 
-          <h2>Quais uniformes a Uniforme Jundiaí separa na pré-reserva?</h2>
-          <p>Na pré-reserva, o kit apresentado para 2027 segue essa sugestão e tem seis peças:</p>
-          <ul>
-            <li>2 camisetas de manga curta.</li>
-            <li>1 camiseta de manga longa.</li>
-            <li>1 bermuda ou short-saia, conforme o kit escolhido.</li>
-            <li>1 calça.</li>
-            <li>1 blusa de frio.</li>
-          </ul>
-          <p>Veja as peças na <Link className="underline" href="/reserva">página de pré-reserva</Link> e consulte o <Link className="underline" href="/guia-de-tamanhos">guia de tamanhos dos uniformes</Link> antes de escolher. O uso do crédito segue as regras oficiais do programa.</p>
-
-          <h2>Já é possível reservar os uniformes de 2027?</h2>
-          <p><strong>Sim. A Uniforme Jundiaí oferece uma pré-reserva gratuita, sem compromisso de compra.</strong></p>
-          <p>Você pode informar a escola, selecionar os tamanhos e registrar a reserva antecipadamente, antes de as compras começarem em {COMPRAS_VOUCHER_LABEL}.</p>
-          <p>Não é necessário realizar pagamento para fazer a pré-reserva.</p>
-          <p>A reserva não substitui o cadastro oficial do benefício e não garante a concessão ou a liberação do crédito pela Prefeitura.</p>
-
-          <h3>Organize os uniformes antes da volta às aulas</h3>
-          <p>Na Uniforme Jundiaí, você pode:</p>
-          <ul>
-            <li>Escolher os tamanhos das peças do kit.</li>
-            <li>Fazer a pré-reserva sem pagamento imediato.</li>
-            <li>Solicitar informações pelo WhatsApp.</li>
-            <li>Receber um aviso quando as compras com o voucher começarem.</li>
-          </ul>
+          <h2>Como escolher os tamanhos?</h2>
           <p>
-            <Link className="btn-primary" href="/reserva">FAZER PRÉ-RESERVA GRATUITA</Link>
+            Compare uma peça que já serve com o <Link className="underline" href="/guia-de-tamanhos">guia de tamanhos</Link>.
+            Você pode ajustar cada item separadamente e conferir as quantidades no resumo.
           </p>
+
+          <h2>{aberta ? "Como faço uma pré-reserva?" : "Posso comprar sem ter reservado?"}</h2>
+          {aberta ? (
+            <p>A pré-reserva é gratuita e não obriga a comprar. Informe a escola e os tamanhos até 31 de dezembro de 2026.</p>
+          ) : (
+            <p>Sim. O período de reserva terminou. Você pode escolher as peças mesmo sem reserva. Se já fez uma, consulte a conta com o mesmo número de telefone.</p>
+          )}
+          <p>O site ajuda a escolher as peças. Para usar o benefício, confira o saldo no aplicativo e faça o pagamento na loja credenciada.</p>
 
           <h2>Perguntas frequentes</h2>
           <h3>O voucher poderá ser utilizado em qualquer loja?</h3>
@@ -128,16 +119,14 @@ export default function VoucherUniformeJundiaiPage() {
           <p>Não. A pré-reserva é um serviço comercial da Uniforme Jundiaí. A concessão do benefício, o cadastro e a liberação do crédito dependem da Prefeitura.</p>
           <h3>É obrigatório fazer pré-reserva?</h3>
           <p>Não. A pré-reserva oferecida pela Uniforme Jundiaí é opcional e não faz parte das exigências da Prefeitura para concessão do benefício.</p>
-          <h3>Preciso pagar para reservar?</h3>
-          <p>Não. A pré-reserva oferecida pela Uniforme Jundiaí é gratuita e não obriga a família a comprar posteriormente.</p>
           <h3>Posso escolher tamanhos diferentes para cada peça?</h3>
-          <p>Sim. Na pré-reserva da Uniforme Jundiaí, é possível selecionar os tamanhos das peças individualmente.</p>
-          <h3>Como saberei quando o voucher for liberado?</h3>
-          <p>A Prefeitura informou que as compras começam em {COMPRAS_VOUCHER_LABEL}. Quem pedir o aviso na pré-reserva também recebe uma mensagem da Uniforme Jundiaí pelo WhatsApp.</p>
+          <p>Sim. Confira o tamanho de cada peça antes de concluir o pedido.</p>
+          <h3>Onde consulto a liberação do crédito?</h3>
+          <p>Consulte o saldo de cada estudante no aplicativo {APLICATIVO_VOUCHER}. A data divulgada para o início das compras é {COMPRAS_VOUCHER_LABEL}.</p>
           <h3>Tive problema na peça ou no aplicativo. Com quem falo?</h3>
-          <p>Problema na peça: fale primeiro com a loja em que comprou. Se não resolver, a orientação da Prefeitura é o 156 ou um órgão de defesa do consumidor. Problema no aplicativo: {SUPORTE_APLICATIVO.empresa}, {SUPORTE_APLICATIVO.telefone}.</p>
+          <p>Se houver um problema com a peça, fale primeiro com a loja em que comprou. Se não resolver, a orientação da Prefeitura é o 156 ou um órgão de defesa do consumidor. Problema no aplicativo: {SUPORTE_APLICATIVO.empresa}, {SUPORTE_APLICATIVO.telefone}.</p>
 
-          <p><Link className="btn-primary" href="/reserva">Escolher tamanhos e fazer pré-reserva gratuita</Link></p>
+          <p><Link className="btn-primary" href={etapa.href}>{etapa.acao}</Link></p>
 
           <h2>Fontes oficiais</h2>
           <p>As informações sobre o programa foram consultadas nas publicações da Prefeitura de Jundiaí:</p>

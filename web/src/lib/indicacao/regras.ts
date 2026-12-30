@@ -42,7 +42,7 @@ export function passoDoTrio(familias: number) {
 
 export function textoConvite(link: string) {
   return [
-    "Reserve o uniforme escolar de Jundiaí sem pagar agora. Eu já separei o meu:",
+    "Já escolhi os tamanhos do uniforme escolar de Jundiaí. Você também pode montar sua lista pelo site.",
     "",
     link,
   ].join("\n");

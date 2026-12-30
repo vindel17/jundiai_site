@@ -4,10 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Seletor } from "@/app/pontos/retirada";
 import type { Local } from "@/lib/pontos/regras";
-import { useEffect, useMemo, useState, type ReactNode } from "react";
+import { useEffect, useMemo, useState, useTransition, type ReactNode } from "react";
 import { CATALOGO, type Tamanho } from "@/data/catalogo";
 import { SITE } from "@/lib/constants";
-import { linhasDoRascunho, pedidoDoRascunho } from "@/lib/pedido-rascunho";
+import { linhasDoRascunho, pedidoDoRascunho, QTD_MAX, rascunhoAtual, type DraftMap, type Rascunho } from "@/lib/pedido-rascunho";
 import {
   splitLines,
   validateCarrinho,
@@ -15,51 +15,75 @@ import {
 import { trackEvent } from "@/lib/utm";
 import { useHelpWhatsApp } from "@/components/site-topbar";
 import { PedidoHero } from "./pedido-hero";
+import { InicioRapido } from "./inicio-rapido";
 import { PedidoItemList } from "./pedido-item-list";
 import { EntregaStep, IncludedBanner } from "./pedido-steps";
 import { SizeGuide } from "./size-guide";
 import { usePedidoRascunho } from "./use-pedido-rascunho";
 
 type NextAction =
-  | { kind: "guide"; label: string; target: string; message: string }
+  | { kind: "guide"; label: string; target: string; message: string | null }
   | { kind: "finish"; label: string };
 
 type Props = {
+  aberta: boolean;
+  falhaEstoque: boolean;
   direto: boolean;
   saldos: Record<string, number>;
   pontos: Local[];
   local?: string;
-  selecao?: import("@/lib/pedido-rascunho").DraftMap;
+  selecao?: Rascunho;
+  linkInvalido: boolean;
   provaSocial?: ReactNode;
 };
 
+function mostrarPeca(id: string) {
+  requestAnimationFrame(() => {
+    const alvo = document.getElementById("detalhe-" + id);
+    alvo?.focus({ preventScroll: true });
+    alvo?.scrollIntoView({ block: "start" });
+  });
+}
+
 export function PedidoFunnel({
   provaSocial,
+  aberta,
+  falhaEstoque,
   direto,
   pontos,
   local,
   saldos,
   selecao,
+  linkInvalido,
 }: Props) {
   const router = useRouter();
   const help = useHelpWhatsApp();
   const { rascunho, alterar, alterarDraft } = usePedidoRascunho();
   const [error, setError] = useState<string | null>(null);
   const [showSizeWarning, setShowSizeWarning] = useState(false);
+  const [consultando, atualizar] = useTransition();
 
   useEffect(() => {
-    if (local) {
-      alterar({
-        delivery: "retirada",
-        ponto: local,
-        ...(selecao ? { draft: selecao } : {}),
-      });
-      if (selecao)
-        window.history.replaceState(null, "", "/comprar?local=" + local);
+    if (!selecao) {
+      if (local && !linkInvalido) alterar({ delivery: "retirada", ponto: local });
+      return;
     }
-  }, [local, alterar, selecao]);
-  const { draft, delivery, fotoNome } = rascunho;
-  const lines = useMemo(() => linhasDoRascunho(draft), [draft]);
+    // Consumir o link só uma vez. Atualizar a aba ou voltar do resumo preserva as edições.
+    const url = new URL(window.location.href);
+    if (!url.searchParams.has("itens") && !url.searchParams.has("peca")) return;
+    for (const chave of ["itens", "peca", "receber"]) url.searchParams.delete(chave);
+    window.history.replaceState(null, "", url.pathname + url.search);
+    const salvo = rascunhoAtual();
+    if ((salvo.alunoNome || salvo.escola || Object.values(salvo.draft).some(l => l.selected)) &&
+        !window.confirm("Abrir a lista do link no lugar deste rascunho? Os dados do aluno serão limpos. Suas reservas continuam iguais.")) return;
+    alterar(selecao);
+    const itens = Object.keys(selecao.draft).filter(id => selecao.draft[id].selected);
+    if (itens.length === 1) mostrarPeca(itens[0]);
+    else document.getElementById("passo-1")?.scrollIntoView({ block: "start" });
+  }, [local, alterar, selecao, linkInvalido]);
+  const { draft, delivery } = rascunho;
+  const estoqueCentral = direto || (delivery === "retirada" && pontos.length > 0);
+  const lines = useMemo(() => linhasDoRascunho(draft, estoqueCentral), [draft, estoqueCentral]);
 
   const selectedCount = Object.values(draft).filter(
     (row) => row.selected,
@@ -71,9 +95,9 @@ export function PedidoFunnel({
     if (selectedCount === 0) {
       return {
         kind: "guide",
-        label: "Escolher as peças",
-        target: "passo-1",
-        message: "Escolha pelo menos uma peça do uniforme.",
+        label: "Escolher kit ou peças",
+        target: "kit-rapido",
+        message: null,
       };
     }
     const semTamanho = CATALOGO.find(
@@ -82,9 +106,9 @@ export function PedidoFunnel({
     if (semTamanho) {
       return {
         kind: "guide",
-        label: "Falta escolher o tamanho",
+        label: "Escolher tamanho",
         target: `item-${semTamanho.id}`,
-        message: `Escolha o tamanho de: ${semTamanho.name}.`,
+        message: `Falta o tamanho da peça “${semTamanho.name}”.`,
       };
     }
     return { kind: "finish", label: "Ver meu pedido" };
@@ -94,6 +118,28 @@ export function PedidoFunnel({
 
   function clearError() {
     setError(null);
+  }
+
+  function usarLista(nova: DraftMap, origem: "kit" | "codigo") {
+    const importar = origem === "codigo";
+    const identificacao = rascunho.alunoNome || rascunho.escola;
+    if (selectedCount || (importar && identificacao)) {
+      const mensagem = importar
+        ? "Substituir as peças e limpar os dados do aluno deste rascunho? Suas reservas continuam iguais."
+        : "Substituir as peças escolhidas pelo kit sugerido?";
+      if (!window.confirm(mensagem)) return false;
+    }
+    alterar({
+      draft: nova,
+      ...(importar ? { alunoNome: "", escola: "" } : {}),
+    });
+    setShowSizeWarning(false);
+    clearError();
+    trackEvent(importar ? "lista_reaberta" : "kit_sugerido");
+    const passo = document.getElementById("passo-1");
+    passo?.focus({ preventScroll: true });
+    passo?.scrollIntoView({ block: "start" });
+    return true;
   }
 
   function toggleItem(id: string) {
@@ -113,11 +159,16 @@ export function PedidoFunnel({
     clearError();
   }
 
+  function abrirAvulsa(id: string) {
+    if (!draft[id].selected) toggleItem(id);
+    mostrarPeca(id);
+  }
+
   function changeQty(id: string, delta: number) {
     alterarDraft((prev) => {
       const row = prev[id];
       if (!row.selected) return prev;
-      return { ...prev, [id]: { ...row, qty: Math.max(1, row.qty + delta) } };
+      return { ...prev, [id]: { ...row, qty: Math.min(QTD_MAX, Math.max(1, row.qty + delta)) } };
     });
   }
 
@@ -130,13 +181,13 @@ export function PedidoFunnel({
     if (nextAction.kind === "guide") {
       setShowSizeWarning(nextAction.target.startsWith("item-"));
       setError(nextAction.message);
-      document
-        .getElementById(nextAction.target)
-        ?.scrollIntoView({ block: "center" });
+      const alvo = document.getElementById(nextAction.target);
+      alvo?.focus({ preventScroll: true });
+      alvo?.scrollIntoView({ block: nextAction.message ? "center" : "start" });
       return;
     }
 
-    const validation = validateCarrinho(pedidoDoRascunho(rascunho));
+    const validation = validateCarrinho(pedidoDoRascunho(rascunho, estoqueCentral));
     if (validation) {
       setError(validation);
       return;
@@ -148,7 +199,10 @@ export function PedidoFunnel({
 
   return (
     <>
-      <PedidoHero />
+      <PedidoHero direto={direto} />
+      {linkInvalido && <p className="uj-error" role="alert">
+        Não conseguimos abrir a lista deste link. Confira as peças abaixo ou use o código da lista.
+      </p>}
       {delivery === "retirada" &&
         pontos.some((p) => p.id === rascunho.ponto) && (
           <div className="pontos">
@@ -158,29 +212,47 @@ export function PedidoFunnel({
           </div>
         )}
 
-      <section className="uj-section" id="passo-1">
+      <InicioRapido usar={usarLista} />
+      <section id="peca-avulsa" className="uj-avulsa" aria-labelledby="titulo-avulsa">
+        <h2 id="titulo-avulsa">Só falta uma peça?</h2>
+        <p>Escolha o modelo para ir direto aos tamanhos.</p>
+        <div>
+          {CATALOGO.map(item => (
+            <button type="button" key={item.id} onClick={() => abrirAvulsa(item.id)}>
+              {item.name}
+            </button>
+          ))}
+        </div>
+      </section>
+      <section className="uj-section" id="passo-1" tabIndex={-1} aria-labelledby="escolha-pecas">
         <div className="uj-step-head">
           <span className="uj-step-num">1</span>
-          <h2>Escolha as peças</h2>
+          <h2 id="escolha-pecas">{selectedCount ? "Confira as peças" : "Escolha as peças"}</h2>
         </div>
         <p className="uj-step-hint">
-          Toque em “Escolher” e depois marque o tamanho.
+          {selectedCount ? "Ajuste os tamanhos, remova ou acrescente peças." : "Toque em “Escolher” e depois marque o tamanho."}
         </p>
+        {(estoqueCentral || falhaEstoque) && (
+          <div className="uj-consulta-saldo" role="status">
+            <p>{falhaEstoque ? "Não foi possível consultar o estoque agora. Sua lista continua aqui."
+              : "As quantidades podem mudar até a confirmação do pedido."}</p>
+            <button type="button" className="uj-link" disabled={consultando}
+              onClick={() => atualizar(() => router.refresh())}>
+              {consultando ? "Consultando…" : "Atualizar estoque"}
+            </button>
+          </div>
+        )}
         <PedidoItemList
-          saldos={direto || (delivery === "retirada" && pontos.length) ? saldos : undefined}
+          aberta={aberta}
+          saldos={estoqueCentral ? saldos : undefined}
           draft={draft}
           showSizeWarning={showSizeWarning}
           onToggle={toggleItem}
           onQty={changeQty}
           onTamanho={setTamanho}
         />
-        <SizeGuide
-          fotoNome={fotoNome}
-          onFoto={(nome) => alterar({ fotoNome: nome })}
-        />
+        <SizeGuide />
       </section>
-
-      {provaSocial}
 
       <section className="uj-section" id="passo-2">
         <div className="uj-step-head">
@@ -188,6 +260,7 @@ export function PedidoFunnel({
           <h2>Como você quer receber?</h2>
         </div>
         <EntregaStep
+          direto={direto}
           delivery={delivery}
           onDelivery={(value) => alterar({ delivery: value })}
           parceiros={!!pontos.length}
@@ -205,6 +278,7 @@ export function PedidoFunnel({
       </section>
 
       <IncludedBanner />
+      {provaSocial}
 
       {error ? (
         <p className="uj-error" role="alert">

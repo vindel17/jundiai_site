@@ -4,12 +4,18 @@ import { siteUrl } from "@/lib/config-publica";
 import { faltamParaProximaCamiseta, textoPremioIndicacao, urlIndicacao } from "@/lib/indicacao/regras";
 import { listarReservasDoTelefone } from "@/lib/reserva/consultas";
 import { placarDaIndicacao } from "@/lib/reserva/indicacao";
+import { reservaAberta } from "@/lib/reserva/kit";
 import { enviarTexto } from "../enviar";
 import { mostrarMenu } from "../menu";
 import type { ResultadoTurno, Sessao } from "../sessao";
 import { urlSite } from "../site";
 
 export async function mostrarBeneficios(sessao: Sessao): Promise<ResultadoTurno> {
+  if (!reservaAberta()) {
+    await enviarTexto(sessao.waId,
+      `As pré-reservas terminaram. Consulte seu uniforme em ${urlSite("/conta")}. Para conferir indicações anteriores, peça para falar com uma pessoa.`);
+    return mostrarMenu(sessao);
+  }
   if (!sessao.perfilId) {
     await enviarTexto(
       sessao.waId,

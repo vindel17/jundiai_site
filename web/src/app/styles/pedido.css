@@ -72,6 +72,50 @@
   width: 100%;
 }
 
+.uj-avulsa-link {
+  display: block;
+  text-align: center;
+  padding: .8rem .2rem 0;
+}
+
+.uj-avulsa {
+  margin: 1.4rem 1rem 0;
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.uj-avulsa h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  color: var(--ink);
+  font-weight: 700;
+}
+
+.uj-avulsa p {
+  margin: .35rem 0 .75rem;
+}
+
+.uj-avulsa div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .5rem;
+}
+
+.uj-avulsa button {
+  min-height: 2.8rem;
+  padding: .5rem;
+  color: var(--accent-dark);
+  border: 1px solid #a7bfdc;
+  background: var(--surface);
+  border-radius: .7rem;
+  font-weight: 600;
+}
+
+.uj-avulsa button:hover {
+  border-color: var(--accent);
+  background: var(--bg-alt);
+}
+
 /* ---------- Seções e passos ---------- */
 .uj-section {
   padding: 1.75rem 1rem 0;
@@ -130,17 +174,6 @@
   padding: 0.85rem;
 }
 
-.uj-photo-icon {
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-  width: 2.75rem;
-  height: 2.75rem;
-  border-radius: 0.7rem;
-  background: var(--surface);
-  font-size: 1.35rem;
-}
-
 .uj-photo-text {
   flex: 1;
   min-width: 0;
@@ -153,21 +186,6 @@
   display: block;
   color: var(--ink);
   font-size: 0.9rem;
-}
-
-.uj-photo-btn {
-  flex-shrink: 0;
-  padding: 0.6rem 0.85rem;
-  border-radius: 0.7rem;
-  background: var(--ink);
-  color: #fff;
-  font-size: 0.85rem;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.uj-photo input[type="file"] {
-  display: none;
 }
 
 .uj-option {
@@ -227,17 +245,6 @@
   margin-top: 0.15rem;
   font-size: 0.82rem;
   color: var(--muted);
-}
-
-.uj-tag {
-  display: inline-block;
-  margin-top: 0.4rem;
-  padding: 0.15rem 0.55rem;
-  border-radius: 999px;
-  background: var(--pop-yellow);
-  color: #6b4a00;
-  font-size: 0.7rem;
-  font-weight: 700;
 }
 
 /* ---------- Faixa de benefício incluso ---------- */
@@ -394,7 +401,22 @@
 }
 
 .uj-sticky button {
-  flex-shrink: 0;
+  max-width: 72%;
+}
+
+@media (max-width: 350px) {
+  .uj-sticky-row {
+    gap: .5rem;
+  }
+
+  .uj-sticky button {
+    padding-inline: .75rem;
+    font-size: .9rem;
+  }
+
+  .uj-total-value {
+    font-size: 1rem;
+  }
 }
 
 

@@ -126,6 +126,36 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
+it("orienta a montar a lista e trata botões antigos sem criar outra reserva", async () => {
+  vi.setSystemTime(new Date("2027-01-02T12:00:00-03:00"));
+  const menu = ultima(await enviar({ texto: "menu" }));
+  expect(ids(menu)[0]).toBe("menu.comprar");
+  expect(ids(menu)).not.toContain("menu.reservar");
+  const resposta = await enviar({ escolha: "menu.reservar" });
+  expect(resposta[0].texto).toContain("/conta");
+  expect(resposta[0].texto).toContain("/comprar");
+  expect(simulado.gravar).not.toHaveBeenCalled();
+  const comprar = await enviar({ escolha: "menu.comprar" });
+  expect(comprar[0].texto).toContain("/comprar");
+});
+
+it("não indica o link de nova reserva pelo menu de benefícios em janeiro", async () => {
+  vi.setSystemTime(new Date("2027-01-10T12:00:00-03:00"));
+  const resposta = await enviar({ escolha: "menu.beneficios" });
+  expect(resposta[0].texto).toContain("indicações anteriores");
+  expect(resposta[0].texto).not.toContain("Ganhe uma camiseta");
+});
+
+it("após 15/01 orienta sobre o aplicativo e respeita o pedido de parar", async () => {
+  vi.setSystemTime(new Date("2027-01-15T12:00:00-03:00"));
+  const resposta = await enviar({ texto: "quero o aviso" });
+  expect(resposta[0].texto).toContain("CIJUN Benefícios");
+  expect(simulado.preferenciaVoucher).not.toHaveBeenCalled();
+  simulado.preferenciaVoucher.mockResolvedValueOnce(false);
+  await enviar({ texto: "parar" });
+  expect(simulado.preferenciaVoucher).toHaveBeenLastCalledWith(WA, false, "whatsapp", undefined);
+});
+
 it("pausa o bot a pedido do cliente e retoma a reserva no passo salvo", async () => {
   await ateOModo();
   const antes = simulado.conversas.get(WA);
@@ -147,13 +177,15 @@ describe("pré-reserva pelo WhatsApp", () => {
   it("pede escola e nome, mostra os kits e usa o nome informado", async () => {
     const menu = await enviar({ texto: "oi" });
     expect(menu).toHaveLength(1);
-    expect(menu[0].texto).toBe("Oi! Como podemos ajudar?");
+    expect(menu[0].texto).toContain("Oi! Como podemos ajudar?");
+    expect(menu[0].texto).toContain("montar sua lista");
+    expect(menu[0].texto).toContain("vir direto à loja, sem marcar horário");
     expect(ids(menu[0])[0]).toBe("menu.reservar");
 
     const inicio = await enviar({ escolha: "menu.reservar" });
     expect(inicio).toHaveLength(1);
     expect(inicio[0].texto).toContain("evitar filas e a correria");
-    expect(inicio[0].texto).toContain("separado para quando o voucher liberar");
+    expect(inicio[0].texto).toContain("guarda as escolhas");
     expect(inicio[0].texto).not.toContain("já estão prontos");
     expect(inicio[0].texto).toContain("decidir depois se quer comprar");
     expect(inicio[0].texto).toContain("Você pode pedir um aviso por aqui");
@@ -189,7 +221,8 @@ describe("pré-reserva pelo WhatsApp", () => {
     expect(resumo.texto).toContain("Camiseta manga curta (2 peças): 8");
     expect(resumo.texto).toContain("Bermuda: 8");
     expect(resumo.texto).toContain("Como receber: Retirar na loja");
-    expect(resumo.texto).toContain("não tem pagamento agora e não obriga a compra");
+    expect(resumo.texto).toContain("gratuita e não obriga a compra");
+    expect(resumo.texto).toContain("sem separar peças ou confirmar entrega");
 
     const fim = await enviar({ escolha: "reserva.confirma" });
     expect(simulado.gravar).toHaveBeenCalledWith(
@@ -202,7 +235,7 @@ describe("pré-reserva pelo WhatsApp", () => {
       }),
     );
     expect(fim[0].texto).toContain("Pré-reserva de Lucas confirmada");
-    expect(fim[0].texto).toContain("separado para quando o voucher liberar");
+    expect(fim[0].texto).toContain("A disponibilidade será conferida na compra.");
     expect(fim[0].texto).toContain("Você decide depois se quer comprar");
     expect(fim[0].texto).toContain("/i/abcd1234");
     expect(fim[0].texto).toContain(
@@ -273,8 +306,9 @@ describe("pré-reserva pelo WhatsApp", () => {
       "Comprimento da frente 70 cm, largura do corpo 50 cm",
     );
     const entrega = ultima(await enviar({ escolha: "tam.12" }));
-    expect(entrega.texto).toContain("O kit completo tem entrega grátis em casa.");
-    expect(entrega.texto).toContain("dá para mudar depois");
+    expect(entrega.texto).toContain("Entrega grátis a partir de");
+    expect(entrega.texto).toContain("mudar essa preferência depois");
+    expect(entrega.texto).toContain("O estoque e a entrega são conferidos na compra");
     expect(titulos(entrega)).toEqual(["Receber em casa", "Retirar na loja"]);
 
     const resumo = ultima(await enviar({ escolha: "reserva.entrega.casa" }));
@@ -345,7 +379,7 @@ describe("pré-reserva pelo WhatsApp", () => {
     expect(resumo.texto).toContain(`Escola: ${ESCOLA}`);
   });
 
-  it("deixa a calça de fora e avisa que a entrega em casa deixa de ser grátis", async () => {
+  it("mantém frete grátis mesmo sem a calça quando o subtotal é suficiente", async () => {
     await ateOModo();
     await enviar({ escolha: "reserva.modo.peca" });
     await enviar({ escolha: "tam.8" });
@@ -353,12 +387,12 @@ describe("pré-reserva pelo WhatsApp", () => {
     await enviar({ escolha: "tam.8" });
     await enviar({ escolha: "reserva.sem" });
     const entrega = ultima(await enviar({ escolha: "tam.10" }));
-    expect(entrega.texto).toContain("consulte o frete");
-    expect(entrega.texto).not.toContain("R$");
+    expect(entrega.texto).toContain("134,00");
+    expect(entrega.texto).toContain("10,00 por Pix");
 
     const resumo = ultima(await enviar({ escolha: "reserva.entrega.casa" }));
     expect(resumo.texto).toContain("Calça: sem esta peça");
-    expect(resumo.texto).toContain("Receber em casa, com frete a consultar");
+    expect(resumo.texto).toContain("Receber em casa, com entrega grátis");
 
     await enviar({ escolha: "reserva.confirma" });
     expect(simulado.gravar).toHaveBeenCalledWith(

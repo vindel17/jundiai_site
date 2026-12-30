@@ -10,10 +10,13 @@ export async function enviarAvisos() {
       async (a: {
         id: string;
         venda: string | null;
+        sacola?: boolean;
         parametros: string[];
         telefone: string;
       }) => {
-        const template = a.venda
+        const template = a.sacola
+          ? process.env.WHATSAPP_SACOLA_TEMPLATE
+          : a.venda
           ? process.env.WHATSAPP_RETIRADA_TEMPLATE
           : process.env.WHATSAPP_ESTOQUE_TEMPLATE;
         if (!template) throw Error("Modelo pendente");

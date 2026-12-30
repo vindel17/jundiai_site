@@ -10,7 +10,7 @@ import { siteUrl } from "@/lib/config-publica";
 import { urlIndicacao } from "@/lib/indicacao/regras";
 import { listarReservasDoTelefone, reservasAtivas } from "@/lib/reserva/consultas";
 import { placarDaIndicacao } from "@/lib/reserva/indicacao";
-import { reservaAberta } from "@/lib/reserva/kit";
+import { campanha } from "@/lib/voucher/campanha";
 import { adminConfigurado } from "@/lib/supabase/admin";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { formatarCelular } from "@/lib/telefone";
@@ -28,11 +28,12 @@ export default async function ContaPage() {
     data: { user },
   } = await supabase.auth.getUser();
 
-  const aberta = reservaAberta();
+  const etapa = campanha();
+  const aberta = etapa.fase === "reservas";
   let linhas: Awaited<ReturnType<typeof listarReservasDoTelefone>>["linhas"] = [];
   let codigo = "";
   let falha = !adminConfigurado();
-  if (user?.phone && adminConfigurado()) {
+  if (user?.phone_confirmed_at && user.phone && adminConfigurado()) {
     try {
       const minhas = await listarReservasDoTelefone(user.phone);
       linhas = reservasAtivas(minhas.linhas);
@@ -42,11 +43,11 @@ export default async function ContaPage() {
     }
   }
 
-  const { data: indicacaoLinhas } = await supabase.rpc("placar_indicacao");
+  const { data: indicacaoLinhas } = aberta ? await supabase.rpc("placar_indicacao") : { data: null };
   const codigoPerfil = (indicacaoLinhas?.[0]?.codigo as string | undefined) ?? "";
   const codigoLink = codigo || codigoPerfil;
   let indicados = { familias: 0, ultimaEm: null as string | null };
-  if (user?.phone && codigoLink && adminConfigurado()) {
+  if (aberta && user?.phone && codigoLink && adminConfigurado()) {
     try {
       indicados = await placarDaIndicacao(user.phone, [codigo, codigoPerfil]);
     } catch {
@@ -75,7 +76,7 @@ export default async function ContaPage() {
         {falha ? (
           <p role="alert">Não foi possível consultar suas reservas. Tente novamente em instantes.</p>
         ) : linhas.length > 0 ? (
-          <KitsSeparados linhas={linhas} link="" />
+          <KitsSeparados linhas={linhas} familia={user?.phone_confirmed_at ? user.id : undefined} link="" />
         ) : (
           <section className="conta-card" aria-labelledby="conta-reserva">
             <h2 id="conta-reserva">Reserva do uniforme</h2>
@@ -83,7 +84,7 @@ export default async function ContaPage() {
               Ainda não há reserva neste número. {aberta && "Escolha a escola e os tamanhos, sem pagar agora."}
             </p>
             <div className="conta-acoes">
-              <Link href={aberta ? "/reserva" : "/comprar"}>{aberta ? "Reservar o kit" : "Montar pedido"}</Link>
+              <Link href={etapa.href}>{etapa.acao}</Link>
             </div>
           </section>
         )}

@@ -1,6 +1,8 @@
-import { lerSelecao } from "@/lib/pontos/carrinho";
+import { escolhaDoLink } from "@/components/pedido/escolha";
 import { rede } from "@/lib/pontos/dados";
+import { comprasAbertas } from "@/lib/reserva/pedido";
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { PedidoFunnel } from "@/components/pedido/pedido-funnel";
 import { ProvaSocial } from "@/components/prova-social/prova-social";
 import {
@@ -12,37 +14,45 @@ import { SITE } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Comprar uniforme",
-  description: `Monte o pedido do uniforme escolar da rede municipal de ${SITE.city}: escolha as peças, o tamanho e receba em casa.`,
+  description: `Monte o uniforme escolar da rede municipal de ${SITE.city}. Escolha as peças e os tamanhos, confira o valor e guarde sua lista.`,
   alternates: { canonical: "/comprar" },
 };
 
-export default async function ComprarPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ local?: string; itens?: string }>;
-}) {
-  const { local, itens } = await searchParams;
-  const { pontos, saldos, direto } = await rede();
+async function AvaliacoesDoCatalogo() {
   const [avaliacoes, resumos] = await Promise.all([
     listarAvaliacoesPublicas(),
     listarResumosAvaliacao(),
   ]);
   const { media, total } = mediaGeral(resumos);
+  if (!total && !avaliacoes.length) return null;
+  return <ProvaSocial avaliacoes={avaliacoes} resumos={resumos} media={media} total={total} />;
+}
 
+export default async function ComprarPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ local?: string; itens?: string; peca?: string; receber?: string }>;
+}) {
+  const parametros = await searchParams;
+  const aberta = comprasAbertas();
+  const { pontos, saldos, direto, erro } = aberta ? await rede("familia")
+    : { pontos: [], saldos: {}, direto: false, erro: false };
+  const local = pontos.find((p) => p.id === parametros.local)?.id;
+  const selecao = escolhaDoLink(parametros, local);
   return (
     <PedidoFunnel
-      selecao={lerSelecao(itens)}
+      selecao={selecao}
+      linkInvalido={!selecao && (parametros.itens !== undefined || parametros.peca !== undefined)}
+      aberta={aberta}
+      falhaEstoque={erro}
       direto={direto}
-      saldos={saldos}
+      saldos={direto || pontos.length ? saldos : {}}
       pontos={pontos}
-      local={pontos.find((p) => p.id === local)?.id}
+      local={local}
       provaSocial={
-        <ProvaSocial
-          avaliacoes={avaliacoes}
-          resumos={resumos}
-          media={media}
-          total={total}
-        />
+        <Suspense fallback={null}>
+          <AvaliacoesDoCatalogo />
+        </Suspense>
       }
     />
   );
