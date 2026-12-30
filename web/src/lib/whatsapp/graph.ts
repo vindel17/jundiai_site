@@ -25,7 +25,7 @@ export function whatsappConfigurado(): boolean {
 export async function conferirCanal(numeroSite: string | null, origem: string) {
   const { phoneNumberId, token } = credenciais();
   const url = new URL(`https://graph.facebook.com/${GRAPH_VERSION}/${phoneNumberId}`);
-  url.searchParams.set("fields", "display_phone_number,code_verification_status,webhook_configuration");
+  url.searchParams.set("fields", "display_phone_number,status,webhook_configuration");
   const r = await fetch(url, {
     headers: { Authorization: `Bearer ${token}` },
     redirect: "error", cache: "no-store", signal: AbortSignal.timeout(6000),
@@ -42,10 +42,16 @@ export async function conferirCanal(numeroSite: string | null, origem: string) {
     return "Confira o número da loja nos links e na Meta.";
   const webhook = dados.webhook_configuration?.phone_number ||
     dados.webhook_configuration?.whatsapp_business_account || dados.webhook_configuration?.application;
+  // O proxy mantém a URL do Render para os webhooks anteriores ao domínio próprio.
+  const caminho = "/api/whatsapp/webhook";
   const destino = !webhook ? "não informado" :
-    webhook === new URL("/api/whatsapp/webhook", origem).href ? "confere" : "conferir destino na Meta";
-  const verificacao = dados.code_verification_status === "VERIFIED" ? "verificado" : "verificação pendente";
-  return `Meta conectada. Número do site confere (${verificacao}). Webhook: ${destino}.`;
+    webhook === new URL(caminho, origem).href ? "confere (site)" :
+    webhook === "https://uniforme-jundiai.onrender.com" + caminho ? "confere (Render)" :
+    "conferir destino na Meta";
+  // O estado do código de confirmação não representa a conexão do canal.
+  const status = typeof dados.status === "string" && /^[A-Z_]{2,32}$/.test(dados.status)
+    ? dados.status : "não informado";
+  return `Meta: ${status}. Número do site confere. Webhook: ${destino}.`;
 }
 
 export class ErroRespostaWhatsApp extends Error {

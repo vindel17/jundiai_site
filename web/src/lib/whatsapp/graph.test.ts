@@ -10,20 +10,32 @@ beforeEach(() => {
 });
 afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.clearAllMocks(); });
 
-it("confere o destino por leitura sem chamar o envio ou registrar o telefone", async () => {
+it.each([[site, "site"], ["https://uniforme-jundiai.onrender.com", "Render"]])(
+  "valida %s por leitura sem chamar o envio ou registrar o telefone", async (destino, nome) => {
   consulta.mockResolvedValueOnce(Response.json({
-    display_phone_number: "+55 11 8123-4567", code_verification_status: "VERIFIED",
-    webhook_configuration: { application: site + "/api/whatsapp/webhook" },
+    display_phone_number: "+55 11 8123-4567", status: "CONNECTED",
+    webhook_configuration: { application: destino + "/api/whatsapp/webhook" },
   }));
   const resultado = await conferirCanal("5511981234567", site);
-  expect(resultado).toContain("verificado");
-  expect(resultado).toContain("Webhook: confere");
+  expect(resultado).toContain("CONNECTED");
+  expect(resultado).toContain(`Webhook: confere (${nome})`);
   expect(resultado).not.toMatch(/8123|teste-privado/);
   const [url, opcoes] = consulta.mock.calls[0];
   expect(url.pathname).toMatch(/\/123$/);
   expect(url.href).not.toContain("teste-privado");
   expect(opcoes.method ?? "GET").toBe("GET");
   expect(consulta).toHaveBeenCalledOnce();
+});
+
+it("detecta quando o telefone usa outro destino e omite dados da URL", async () => {
+  consulta.mockResolvedValueOnce(Response.json({
+    display_phone_number: "+55 11 8123-4567", status: "DISCONNECTED",
+    webhook_configuration: { application: site + "/api/whatsapp/webhook", phone_number: site + "/outro?privado" },
+  }));
+  const resultado = await conferirCanal("5511981234567", site);
+  expect(resultado).toContain("DISCONNECTED");
+  expect(resultado).toContain("conferir destino");
+  expect(resultado).not.toContain("privado");
 });
 
 it("informa apenas o status e o código se a Meta recusar acesso", async () => {
