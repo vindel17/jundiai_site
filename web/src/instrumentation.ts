@@ -8,6 +8,7 @@
 
 import { siteUrl, siteUrlConfigurada, whatsappNumero } from "@/lib/config-publica";
 import { telefonesComAcesso } from "@/lib/reserva/equipe";
+import { operacaoDisponivel, separacaoHabilitada } from "@/lib/pontos/liberacao";
 
 type Checagem = {
   nome: string;
@@ -104,6 +105,14 @@ function checagens(): Checagem[] {
 export function register() {
   // A validade independe da fila de WhatsApp. Consultas e novos pedidos também liberam vencidos.
   if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NEXT_PHASE !== "phase-production-build") {
+    if (process.env.NODE_ENV === "production") {
+      console.info(`[atendimento] Operação de pedidos: ${operacaoDisponivel() ? "ligada" : "desligada"}. Separação antecipada: ${separacaoHabilitada() ? "liberada para consulta" : "desligada"}.`);
+      // Uma consulta por inicialização, sem bloquear o site nem enviar mensagens.
+      void import("./lib/whatsapp/graph")
+        .then(({ conferirCanal }) => conferirCanal(whatsappNumero(), siteUrl()))
+        .then(resultado => console.info("[atendimento]", resultado))
+        .catch(() => console.warn("[atendimento] Não foi possível verificar o canal da Meta."));
+    }
     setInterval(async () => {
       try {
         const { adminConfigurado, createSupabaseAdminClient } = await import("./lib/supabase/admin");
