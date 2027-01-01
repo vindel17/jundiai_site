@@ -97,7 +97,7 @@ async function oferecerLista(sessao: Sessao, itens: PedidoLine[], casa = false):
     await enviarTexto(sessao.waId, `Não consegui ler a lista. Confira o código UJ1 ou monte a lista em ${urlSite("/comprar")}.`);
     return { passo: "compra_peca", dados: {} };
   }
-  const { texto, faltas, situacao } = await consultarLista(itens, casa);
+  const { texto, faltas, situacao } = await consultarLista(itens, casa, sessao.waId);
   const aviso = sessao.perfilId && itens.length === 1 && faltas.length && itens[0].qty === 1
     ? codigo : null;
   // O link funciona também quando o cliente de WhatsApp não abre links dentro de botões.

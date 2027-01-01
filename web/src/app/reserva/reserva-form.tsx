@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useActionState, useState } from "react";
 import { criarReservaSite, mudarAvisoVoucher, type EstadoReserva } from "@/app/reserva/acoes";
+import { procurar } from "@/lib/estoque/cliente";
 import { CardPeca, FotoPeca } from "@/app/reserva/reserva-pecas";
 import { ESCOLAS_JUNDIAI } from "@/data/escolas";
 import { regraDoFrete } from "@/lib/reserva/entrega";
@@ -177,7 +178,10 @@ function Tamanho({ peca }: { peca: PecaKit }) {
   return (
     <div className="uj-field">
       <label htmlFor={id}>{tituloDaPeca(peca)}</label>
-      <select id={id} name={peca.chave} required defaultValue="10">
+      <select id={id} name={peca.chave} required defaultValue="10" onChange={e => {
+        const tamanho = TAMANHOS_KIT.find(t => t === e.target.value);
+        if (tamanho) procurar([{ itemId: peca.catalogoId, tamanho, qty: peca.quantidade }]);
+      }}>
         {TAMANHOS_KIT.map((tamanho) => (
           <option key={tamanho} value={tamanho}>
             {tamanho}

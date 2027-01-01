@@ -1,4 +1,5 @@
 import { formatBRL, getCatalogItem } from "@/data/catalogo";
+import { identidadeTelefone, registrarProcura } from "@/lib/estoque/registro";
 import { lerLista } from "@/lib/lista-pecas";
 import { linhasDoRascunho } from "@/lib/pedido-rascunho";
 import { calcTotalCents, type PedidoLine } from "@/lib/pedido-state";
@@ -25,10 +26,11 @@ function linkLista(itens: PedidoLine[], casa: boolean) {
 const visita = "Você também pode vir direto à loja, sem marcar horário. Será um prazer ajudar!";
 
 /** Uma leitura para toda a lista, sem criar venda nem reter uma segunda vez o saldo da central. */
-export async function consultarLista(itens: PedidoLine[], casa = false) {
+export async function consultarLista(itens: PedidoLine[], casa = false, telefone?: string) {
   const aberta = comprasAbertas();
   const central = aberta ? await rede("familia").catch(() => null) : null;
   const saldos = central?.direto && !central.erro ? central.saldos : null;
+  if (telefone) await registrarProcura("whatsapp", identidadeTelefone(telefone), itens, saldos);
   const faltas: PedidoLine[] = [];
   const linhas = itens.map(item => {
     const nome = getCatalogItem(item.itemId)!.name;

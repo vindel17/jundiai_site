@@ -43,6 +43,12 @@ export default function PrivacidadePage() {
             um código que não permite chegar de volta à pessoa. Podemos usar
             também o Google Analytics e o pixel da Meta para medir campanhas.
           </p>
+          <p>
+            Para planejar reposição e produção, contamos as consultas por peça,
+            tamanho, quantidade, canal e dia, mesmo se faltar estoque. Um código
+            diário ajuda a evitar repetições. Essa medição não guarda o nome,
+            a escola ou o telefone da família e não gera pedido ou reserva.
+          </p>
 
           <p>
             Para pedidos nos pontos parceiros, registramos WhatsApp, aluno,

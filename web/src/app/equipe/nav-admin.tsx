@@ -8,6 +8,7 @@ const TELAS = [
   { href: "/equipe/atendimento", rotulo: "Atendimento" },
   { href: "/equipe/base", rotulo: "Base do bot" },
   { href: "/equipe/escolas", rotulo: "Alcance por escola" },
+  { href: "/equipe/procura", rotulo: "Procura por tamanho" },
   { href: "/equipe/metricas", rotulo: "Métricas" },
 ] as const;
 

@@ -46,7 +46,7 @@ export async function abrirIa(sessao: Sessao): Promise<ResultadoTurno> {
 
 async function executar(turno: Turno, nome: string, entrada: Record<string, unknown>) {
   if (nome === "consultar_disponibilidade") {
-    const resultado = await consultarDisponibilidade(entrada);
+    const resultado = await consultarDisponibilidade(entrada, turno.waId);
     if (resultado.situacao !== "incompleta") turno.consultas.add(resultado.texto);
     return JSON.stringify(resultado);
   }

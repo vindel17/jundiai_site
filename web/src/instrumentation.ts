@@ -107,6 +107,12 @@ export function register() {
   if (process.env.NEXT_RUNTIME === "nodejs" && process.env.NEXT_PHASE !== "phase-production-build") {
     if (process.env.NODE_ENV === "production") {
       console.info(`[atendimento] Operação de pedidos: ${operacaoDisponivel() ? "ligada" : "desligada"}. Separação antecipada: ${separacaoHabilitada() ? "liberada para consulta" : "desligada"}.`);
+      if (process.env.RENDER_SERVICE_ID) {
+        setTimeout(async () => {
+          const { verificarColeta } = await import("./lib/estoque/registro");
+          await verificarColeta();
+        }, 7000).unref();
+      }
       // Aguardar a inicialização sem bloquear o site nem enviar mensagens.
       setTimeout(async () => {
         try {

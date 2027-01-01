@@ -32,7 +32,7 @@ export const ESQUEMA_FERRAMENTAS = [
 ];
 
 /** A resposta de estoque é redigida pelo sistema a partir da mesma leitura da vitrine. */
-export async function consultarDisponibilidade(entrada: Record<string, unknown>) {
+export async function consultarDisponibilidade(entrada: Record<string, unknown>, telefone?: string) {
   const peca = typeof entrada.peca === "string" ? entrada.peca : "";
   const tamanho = TAMANHOS.find(t => t === entrada.tamanho);
   if (!PECAS.has(peca) || !tamanho) {
@@ -41,6 +41,6 @@ export async function consultarDisponibilidade(entrada: Record<string, unknown>)
       texto: "Falta a peça exata ou o tamanho. Se for camiseta, pergunte se é manga curta ou manga longa. Não diga que tem nem que não tem.",
     };
   }
-  const { situacao, texto } = await consultarLista([{ itemId: peca, tamanho, qty: 1 }]);
+  const { situacao, texto } = await consultarLista([{ itemId: peca, tamanho, qty: 1 }], false, telefone);
   return { situacao, texto };
 }

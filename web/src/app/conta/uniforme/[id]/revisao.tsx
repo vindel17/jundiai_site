@@ -7,6 +7,7 @@ import { usePedidoRascunho } from "@/components/pedido/use-pedido-rascunho";
 import { ResumoPecas } from "@/components/pedido/resumo-pecas";
 import { GuardarLista } from "@/components/pedido/guardar-lista";
 import { LeitorLista } from "@/components/pedido/leitor-lista";
+import { procurar } from "@/lib/estoque/cliente";
 import { tamanhosDaLista } from "@/lib/lista-pecas";
 import { SITE, getWhatsAppUrl } from "@/lib/constants";
 import { buildWhatsAppPedidoMessage } from "@/lib/pedido-state";
@@ -46,7 +47,13 @@ export function Revisao({ operacao, comLista, reserva, rascunho, falhaRevisao, d
   const { tamanhos, canal: receber } = escolhas;
   const local = escolhas.ponto ?? "";
   const selecionar = (id: string) => mudar({ ponto: id || null });
-  const definir = (valores: typeof tamanhos) => mudar({ tamanhos: valores });
+  const definir = (valores: typeof tamanhos) => {
+    procurar(pecasDoKit(kit).flatMap(p => {
+      const t = valores[p.chave];
+      return t && t !== tamanhos[p.chave] ? [{ itemId: p.catalogoId, tamanho: t, qty: p.quantidade }] : [];
+    }));
+    mudar({ tamanhos: valores });
+  };
   const [leitor, abrirLeitor] = useState(false);
   const [aviso, avisar] = useState("");
   const [resumo, mostrar] = useState(false);
@@ -60,6 +67,7 @@ export function Revisao({ operacao, comLista, reserva, rascunho, falhaRevisao, d
   function mudarEtapa(final: boolean) {
     abrirLeitor(false);
     avisar("");
+    if (final) procurar(pedido.lines);
     mostrar(final);
     document.getElementById("titulo-kit")?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });

@@ -12,6 +12,7 @@ import {
   splitLines,
   validateCarrinho,
 } from "@/lib/pedido-state";
+import { procurar } from "@/lib/estoque/cliente";
 import { trackEvent } from "@/lib/utm";
 import { useHelpWhatsApp } from "@/components/site-topbar";
 import { PedidoHero } from "./pedido-hero";
@@ -76,6 +77,7 @@ export function PedidoFunnel({
     const salvo = rascunhoAtual();
     if ((salvo.alunoNome || salvo.escola || Object.values(salvo.draft).some(l => l.selected)) &&
         !window.confirm("Abrir a lista do link no lugar deste rascunho? Os dados do aluno serão limpos. Suas reservas continuam iguais.")) return;
+    procurar(linhasDoRascunho(selecao.draft));
     alterar(selecao);
     const itens = Object.keys(selecao.draft).filter(id => selecao.draft[id].selected);
     if (itens.length === 1) mostrarPeca(itens[0]);
@@ -129,6 +131,7 @@ export function PedidoFunnel({
         : "Substituir as peças escolhidas pelo kit sugerido?";
       if (!window.confirm(mensagem)) return false;
     }
+    procurar(linhasDoRascunho(nova));
     alterar({
       draft: nova,
       ...(importar ? { alunoNome: "", escola: "" } : {}),
@@ -165,6 +168,8 @@ export function PedidoFunnel({
   }
 
   function changeQty(id: string, delta: number) {
+    const { selected, tamanho, qty } = draft[id];
+    if (selected && tamanho) procurar([{ itemId: id, tamanho, qty: Math.min(QTD_MAX, Math.max(1, qty + delta)) }]);
     alterarDraft((prev) => {
       const row = prev[id];
       if (!row.selected) return prev;
@@ -173,6 +178,7 @@ export function PedidoFunnel({
   }
 
   function setTamanho(id: string, tamanho: Tamanho) {
+    procurar([{ itemId: id, tamanho, qty: draft[id].qty }]);
     alterarDraft((prev) => ({ ...prev, [id]: { ...prev[id], tamanho } }));
     clearError();
   }
@@ -193,6 +199,7 @@ export function PedidoFunnel({
       return;
     }
 
+    procurar(lines);
     trackEvent("pedido_resumo");
     router.push("/pedido/resumo");
   }
