@@ -1,5 +1,7 @@
 "use client";
 
+import type { ModoBalcao } from "@/lib/estoque/balcao";
+
 import { useRef, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import { TAMANHOS, formatBRL } from "@/data/catalogo";
@@ -194,7 +196,7 @@ export function Logistica({ g, hoje }: { g: Gestao; hoje: string }) {
   </>;
 }
 
-export function Configuracao({ g, avisos, token }: { g: Gestao; avisos: boolean; token: boolean }) {
+export function Configuracao({ g, avisos, modo }: { g: Gestao; avisos: boolean; modo: ModoBalcao }) {
   return <>
     <section className={s.bloco}>
       <h2>Expediente para retirada</h2>
@@ -221,9 +223,10 @@ export function Configuracao({ g, avisos, token }: { g: Gestao; avisos: boolean;
         bloqueado={!g.config.fila && (!avisos || !g.config.ativo || !g.config.limite)}>
         <Conferi>Conferi os horários, os avisos e as vagas</Conferi>
       </Registro>
-      {!token && <p>O servidor do caixa ainda não está conectado.</p>}
+      {modo === "desligado" && <p>O servidor do caixa ainda não está conectado.</p>}
+      {modo === "consulta" && <p>O Apontamento pode consultar o saldo da loja e registrar a procura. As vendas e movimentações do caixa estão bloqueadas.</p>}
       <Registro acao="habilitar_pdv" campos={{ ativo: String(!g.config.pdv) }}
-        rotulo={g.config.pdv ? "Pausar PDV" : "Habilitar PDV"} bloqueado={!token && !g.config.pdv}>
+        rotulo={g.config.pdv ? "Pausar PDV" : "Habilitar PDV"} bloqueado={modo !== "completo" && !g.config.pdv}>
         <Conferi>Conferi o depósito, os códigos e o saldo físico da loja</Conferi>
       </Registro>
     </section>

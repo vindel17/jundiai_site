@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { acessoEquipe } from "../acesso";
 import { NavAdmin, NegadoAdmin } from "../nav-admin";
+import { modoBalcao } from "@/lib/estoque/balcao";
 import { avisosDeFilaAtivos } from "@/lib/estoque/avisos";
 import { carregarGestao } from "./dados";
 import { PainelEstoque } from "./painel";
@@ -26,7 +27,7 @@ export default async function Estoque() {
           As quantidades só aparecem depois da contagem.</p>
       </section>}
       <PainelEstoque g={gestao} procura={procura} avisos={avisosDeFilaAtivos()}
-        token={(process.env.JUNDIAI_PDV_TOKEN?.length ?? 0) >= 32} />
+        modo={modoBalcao()} />
     </div>
   </main>;
 }

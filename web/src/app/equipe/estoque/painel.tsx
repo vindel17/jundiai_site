@@ -1,5 +1,7 @@
 "use client";
 
+import type { ModoBalcao } from "@/lib/estoque/balcao";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
@@ -70,8 +72,8 @@ function Historico({ g }: { g: Gestao }) {
   </>;
 }
 
-export function PainelEstoque({ g, procura, avisos, token }: {
-  g: Gestao | null; procura: TotalProcura[] | null; avisos: boolean; token: boolean;
+export function PainelEstoque({ g, procura, avisos, modo }: {
+  g: Gestao | null; procura: TotalProcura[] | null; avisos: boolean; modo: ModoBalcao;
 }) {
   const router = useRouter();
   const [aba, abrir] = useState<Aba>("geral");
@@ -127,7 +129,8 @@ export function PainelEstoque({ g, procura, avisos, token }: {
       <div className={s.aviso}>
         <b>{conferir === 1 ? "Uma posição precisa de contagem ou revisão." :
           conferir ? conferir + " posições precisam de contagem ou revisão." : "Todas as posições têm contagem."}</b>
-        <p>PDV {g.config.pdv ? "habilitado" : "desligado"}. Fila {g.config.fila ? "ativa" : "pausada"}.
+        <p>{modo === "consulta" ? "PDV limitado à consulta de estoque e ao registro de procura" :
+            g.config.pdv && modo === "completo" ? "PDV habilitado" : "PDV desligado"}. Fila {g.config.fila ? "ativa" : "pausada"}.
           Bancada com {g.config.ocupadas} de {g.config.limite} vagas ocupadas.</p>
         <p>Sacolas sem entrega confirmada do aviso <b>{g.avisos.semEntrega}</b>.
           Com falha <b>{g.avisos.falhas}</b> ({g.avisos.pecas} peças). Retornos físicos pendentes <b>{g.avisos.voltar}</b>.
@@ -208,7 +211,7 @@ export function PainelEstoque({ g, procura, avisos, token }: {
       <Contagem key={alvo + "/" + (registro.p?.versao ?? 0)} l={registro} />
     </>}
     {aba === "logistica" && <Logistica g={g} hoje={diaSP(new Date(g.agora))} />}
-    {aba === "calendario" && <Configuracao g={g} avisos={avisos} token={token} />}
+    {aba === "calendario" && <Configuracao g={g} avisos={avisos} modo={modo} />}
     {aba === "historico" && <Historico g={g} />}
     {aba === "listas" && <Listas g={g} linhas={linhas} />}
     {aba === "codigos" && <Codigos />}

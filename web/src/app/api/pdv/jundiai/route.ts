@@ -1,4 +1,4 @@
-import { autenticarBalcao, comandoBalcao, dadosBalcao, painelBalcao } from "@/lib/estoque/balcao";
+import { autenticarBalcao, comandoBalcao, dadosBalcao, modoBalcao, painelBalcao } from "@/lib/estoque/balcao";
 import { registrarProcura } from "@/lib/estoque/registro";
 import { criarLimitador } from "@/lib/limite-taxa";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -24,9 +24,18 @@ export async function POST(req: Request) {
   const validado = comandoBalcao.safeParse(await req.json().catch(() => null));
   if (!validado.success) return responder({ ok: false }, 400);
   const cmd = validado.data;
+  const consulta = modoBalcao() === "consulta";
+  // Antes de qualquer RPC ou métrica. Uma tentativa de retenção não é uma procura.
+  if (consulta && cmd.acao !== "painel" && cmd.acao !== "procura")
+    return responder({ ok: false }, 403);
   if (!limite.permitir("operador" in cmd ? cmd.operador : "painel")) return responder({ ok: false }, 429);
   try {
-    if (cmd.acao === "painel") return responder(await lerPainel(cmd.pagina));
+    if (cmd.acao === "painel") {
+      const painel = await lerPainel(cmd.pagina);
+      return responder(consulta ? {
+        somenteConsulta: true, ativo: false, grade: painel.grade, vendas: [], remessas: [], mais: false,
+      } : painel);
+    }
     if (cmd.acao === "procura" || cmd.acao === "reter") {
       const leitura = await lerPainel(1).catch(() => null);
       const saldos = leitura ? Object.fromEntries(leitura.grade.flatMap(l =>

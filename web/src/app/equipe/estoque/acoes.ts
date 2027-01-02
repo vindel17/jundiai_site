@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { acessoEquipe } from "../acesso";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { criarLimitador } from "@/lib/limite-taxa";
+import { modoBalcao } from "@/lib/estoque/balcao";
 import { validarMovimento } from "@/lib/estoque/comandos";
 import { avisosDeFilaAtivos } from "@/lib/estoque/avisos";
 import { destaques, focos, priorizar, type Foco } from "@/lib/estoque/analise";
@@ -20,7 +21,7 @@ export async function movimentar(id: string, dados: FormData) {
   const comando = validarMovimento(id, dados);
   if (!comando) return erro("Confira os campos. O alvo deve ser igual ou maior que o mínimo e a contagem precisa ser inteira.");
   const { acao, ...payload } = comando;
-  if (comando.acao === "habilitar_pdv" && comando.ativo && (process.env.JUNDIAI_PDV_TOKEN?.length ?? 0) < 32)
+  if (comando.acao === "habilitar_pdv" && comando.ativo && modoBalcao() !== "completo")
     return erro("Conclua a configuração do PDV antes de habilitar o caixa.");
   if (comando.acao === "fila" && comando.ativa && !avisosDeFilaAtivos())
     return erro("A separação e os avisos da fila ainda não estão liberados.");

@@ -30,7 +30,19 @@ export function dadosBalcao(comando: Exclude<Comando, { acao: "painel" | "procur
   }
 }
 
-export function autenticarBalcao(header: string | null, segredo = process.env.JUNDIAI_PDV_TOKEN) {
+// A chave de consulta prevalece mesmo se uma chave antiga continuar configurada.
+// Uma configuração incompleta também deve impedir a abertura do caixa.
+function chaveBalcao() {
+  return process.env.JUNDIAI_PDV_CONSULTA_TOKEN || process.env.JUNDIAI_PDV_TOKEN;
+}
+
+export type ModoBalcao = "desligado" | "consulta" | "completo";
+export function modoBalcao(): ModoBalcao {
+  if ((chaveBalcao()?.length ?? 0) < 32) return "desligado";
+  return process.env.JUNDIAI_PDV_CONSULTA_TOKEN ? "consulta" : "completo";
+}
+
+export function autenticarBalcao(header: string | null, segredo = chaveBalcao()) {
   if (!segredo || segredo.length < 32 || !header?.startsWith("Bearer ")) return false;
   const a = Buffer.from(header.slice(7));
   const b = Buffer.from(segredo);
