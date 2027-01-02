@@ -13,7 +13,7 @@ declare
  via_link boolean;
  tipo_doc text;
 begin
- assert not has_function_privilege('authenticated','operar_ponto(text,uuid,text,boolean,jsonb)','EXECUTE');
+ assert not has_function_privilege('authenticated','operar_ponto(text,uuid,text,boolean,jsonb,jsonb)','EXECUTE');
  assert not has_function_privilege('service_role','operar_ponto_0021(text,uuid,text,boolean,jsonb)','EXECUTE');
  perform operar_ponto('identificar',uid_dono,'5511',false,'{"nome":"Teste","cnpj":"11222333000181","razao":"Teste LTDA","responsavel":"Ana"}');
  select id into strict local_id from ponto where dono=uid_dono;
@@ -36,6 +36,8 @@ begin
   perform operar_ponto('enviar',uid_dono,'5511',false,dados);
   assert false,'falta corrigir';
  exception when raise_exception then null; end;
+ -- O reenvio deve ocorrer em instante posterior mesmo com relógio de milissegundos.
+ perform pg_sleep(0.005);
  perform operar_ponto('documento',uid_dono,'5511',false,dados||'{"tipo":"espaco","arquivo":"novo","anterior":"espaco"}');
  perform operar_ponto('enviar',uid_dono,'5511',false,dados);
  perform operar_ponto('decidir',adm,'',true,dados||'{"decisao":"preparo"}');

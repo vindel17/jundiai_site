@@ -35,12 +35,13 @@ export default async function ComprarPage({
 }) {
   const parametros = await searchParams;
   const aberta = comprasAbertas();
-  const { pontos, saldos, direto, erro } = aberta ? await rede("familia")
-    : { pontos: [], saldos: {}, direto: false, erro: false };
+  const { pontos, saldos, direto, erro, agora } = aberta ? await rede("familia")
+    : { pontos: [], saldos: {}, direto: false, erro: false, agora: null };
   const local = pontos.find((p) => p.id === parametros.local)?.id;
   const selecao = escolhaDoLink(parametros, local);
   return (
     <PedidoFunnel
+      consultado={agora === null ? "" : new Date(agora).toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo", hour: "2-digit", minute: "2-digit" })}
       selecao={selecao}
       linkInvalido={!selecao && (parametros.itens !== undefined || parametros.peca !== undefined)}
       aberta={aberta}

@@ -31,7 +31,7 @@ export async function rede(destino?: "familia") {
   const pontos: Local[] = [];
   const saldos: Saldos = {};
   const reservados: Saldos = {};
-  const falha = { pontos, saldos, reservados, direto: false, erro: true, agora: Date.now() };
+  const falha = { pontos, saldos, reservados, fila: false, porLocal: false, direto: false, erro: true, agora: Date.now() };
   // A equipe pode contar e corrigir o saldo sem publicá-lo no catálogo ou no bot.
   if (destino === "familia" && !operacaoDisponivel()) return { ...falha, erro: false };
   if (!adminConfigurado()) return falha;
@@ -43,15 +43,18 @@ export async function rede(destino?: "familia") {
       .select("id,nome,bairro,endereco,horario,amostras")
       .eq("estado", "ativo")
       .order("bairro"),
-    db.from("saldo_central").select("sku,saldo,reservado"),
-    db.from("config_estoque").select("ativo").single(),
+    db.from("saldo_central").select("*"),
+    db.from("config_estoque").select("*").single(),
   ]);
   if (lista.error || estoque.error || config.error) return falha;
   for (const r of estoque.data) {
-    saldos[r.sku] = r.saldo;
-    reservados[r.sku] = r.reservado;
+    if (!r.suspenso && (!("contado_em" in r) || r.contado_em)) saldos[r.sku] = r.saldo;
+    if (destino !== "familia") reservados[r.sku] = r.reservado;
   }
-  return { pontos: lista.data, saldos, reservados, direto: !!config.data.ativo, erro: false, agora: Date.now() };
+  // A família só recebe a quantidade livre agregada, jamais a divisão por local.
+  return { pontos: lista.data, saldos, reservados,
+    porLocal: destino !== "familia" && "pdv_ativo" in config.data,
+    fila: !!config.data.fila_ativa && separacaoHabilitada(), direto: !!config.data.ativo, erro: false, agora: Date.now() };
 }
 
 // O PostgREST limita cada resposta. Um recorte alteraria o total das comissões.

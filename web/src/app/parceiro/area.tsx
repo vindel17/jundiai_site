@@ -96,7 +96,7 @@ export async function Area({
           </Link>
         )}
         {outro ? (
-          <Balcao p={outro} dono={false} saldos={(await rede()).saldos} />
+          <Balcao p={outro} dono={false} saldos={(await rede("familia")).saldos} />
         ) : destino === "cadastro" ? (
           <Cadastro p={p ?? undefined} etapa={busca.etapa} />
         ) : p && destino === "acompanhamento" ? (
@@ -110,7 +110,7 @@ export async function Area({
                   <Disponibilidade p={p} pendencias={0} />
                 </>
               ) : (
-                <Balcao p={p} dono saldos={(await rede()).saldos} />
+                <Balcao p={p} dono saldos={(await rede("familia")).saldos} />
               )}
               <Equipe p={p} />
             </>

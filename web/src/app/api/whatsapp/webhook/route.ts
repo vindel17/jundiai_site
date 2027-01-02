@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { registrarEntregaEstoque } from "@/lib/estoque/avisos";
 import { registrarEntregaVoucher } from "@/lib/reserva/aviso-voucher";
 import { processarEntrada } from "@/lib/whatsapp/agente";
 import { FalhaAoRegistrarEntrada } from "@/lib/whatsapp/atendimento";
@@ -42,10 +43,11 @@ export async function POST(request: Request) {
   let falhouRegistro = false;
   for (const evento of extrairStatusEntrega(payload)) {
     try {
-      await registrarEntregaVoucher(evento);
+      if (evento.referencia.startsWith("uj-estoque/")) await registrarEntregaEstoque(evento);
+      else await registrarEntregaVoucher(evento);
     } catch (erro) {
       falhouRegistro = true;
-      console.error("Falha ao registrar entrega do aviso do voucher", { id: evento.id, erro });
+      console.error("Falha ao registrar entrega do aviso", { id: evento.id, erro });
     }
   }
   for (const entrada of extrairEntradas(payload)) {

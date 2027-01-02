@@ -5,6 +5,7 @@ import type { Local, Saldos } from "@/lib/pontos/regras";
 import type { PedidoState } from "@/lib/pedido-state";
 import { validatePedido } from "@/lib/pedido-state";
 import { getCatalogItem } from "@/data/catalogo";
+import { EntrarNaFila } from "./fila";
 import { Formulario } from "./controles";
 import { Horarios, useAgenda } from "./agenda";
 import { consultarGuarda } from "./familia-acoes";
@@ -84,7 +85,7 @@ export function Seletor({
 
 const adiantar = "Pedir separação e pagar na loja";
 
-function SeparacaoLoja({ campos }: { campos: Record<string, string | number> }) {
+function SeparacaoLoja({ campos, fila }: { campos: Record<string, string | number>; fila: boolean }) {
   const [disponivel, definir] = useState<boolean | null>();
   const [tentativa, repetir] = useState(0);
   useEffect(() => {
@@ -108,6 +109,7 @@ function SeparacaoLoja({ campos }: { campos: Record<string, string | number> }) 
     <Formulario acao="pedido" rotulo={adiantar} campos={campos}>
       <p>Ao confirmar, reservamos as peças e colocamos seu pedido na fila de separação.
         Acompanhe em <Link href="/conta/pedidos">Meus pedidos</Link>. Você paga com o voucher na loja.</p>
+      {fila && <p>Após a entrega do aviso de sacola pronta, a guarda vai até o fechamento do próximo dia de atendimento. Veja o prazo em Meus pedidos antes de sair.</p>}
       <p>Se mudar de ideia, cancele em Meus pedidos para liberar as peças para outra família.</p>
     </Formulario>
   );
@@ -139,6 +141,7 @@ export function Retirada({
   mudar,
   logado,
   revisado = false,
+  fila = false,
   canal,
   reservaId,
   versao,
@@ -151,6 +154,7 @@ export function Retirada({
   mudar: (id: string) => void;
   logado: boolean;
   revisado?: boolean;
+  fila?: boolean;
   canal: "casa" | "loja" | "ponto";
   reservaId?: string;
   versao?: number;
@@ -188,14 +192,15 @@ export function Retirada({
           <p>{SITE.enderecoLoja}</p>
         </>}
         {faltas.map((l) => {
-          const saldo = saldos[l.itemId + ":" + l.tamanho] ?? 0;
+          const saldo = saldos[l.itemId + ":" + l.tamanho];
           return (
             <div key={l.itemId}>
               <p>
                 {getCatalogItem(l.itemId)?.name} · Tam. {l.tamanho} ·{" "}
-                {saldo ? saldo + (saldo === 1 ? " disponível" : " disponíveis") : "Sem estoque"}
+                {saldo === undefined ? "Em conferência" : saldo ? saldo + (saldo === 1 ? " disponível" : " disponíveis") : "Sem estoque"}
               </p>
-              {!saldo && logado && (
+              {saldo !== undefined && fila && logado && <EntrarNaFila key={l.itemId + l.tamanho + l.qty} sku={l.itemId + ":" + l.tamanho} qtd={l.qty} />}
+              {saldo === 0 && logado && (
                 <Formulario
                   acao="aviso"
                   campos={{ itemId: l.itemId, tamanho: l.tamanho }}
@@ -207,7 +212,7 @@ export function Retirada({
           );
         })}
         {faltas.length > 0 && (
-          <p>Ajuste os itens sem saldo antes de confirmar.</p>
+          <p>Confira os itens pendentes antes de confirmar. Alterar a lista depende da sua escolha.</p>
         )}
         {!logado ? (
           <Link href="/entrar?proximo=/pedido/resumo">
@@ -222,7 +227,7 @@ export function Retirada({
                   {canal === "loja" ? "Conferir meus dados" : "Confirmar e reservar por 30 min"}
                 </button>
               ) : canal === "loja" ? (
-                <SeparacaoLoja campos={campos} />
+                <SeparacaoLoja campos={campos} fila={fila} />
               ) : (
                 <Confirmar
                   key={canal + (noPonto ? local : "")}

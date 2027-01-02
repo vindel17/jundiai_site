@@ -29,6 +29,7 @@ type NextAction =
 type Props = {
   aberta: boolean;
   falhaEstoque: boolean;
+  consultado: string;
   direto: boolean;
   saldos: Record<string, number>;
   pontos: Local[];
@@ -50,6 +51,7 @@ export function PedidoFunnel({
   provaSocial,
   aberta,
   falhaEstoque,
+  consultado,
   direto,
   pontos,
   local,
@@ -242,7 +244,7 @@ export function PedidoFunnel({
         {(estoqueCentral || falhaEstoque) && (
           <div className="uj-consulta-saldo" role="status">
             <p>{falhaEstoque ? "Não foi possível consultar o estoque agora. Sua lista continua aqui."
-              : "As quantidades podem mudar até a confirmação do pedido."}</p>
+              : `Estoque geral às ${consultado}. A quantidade pode mudar até a confirmação. Aguarde o aviso de retirada antes de ir à loja.`}</p>
             <button type="button" className="uj-link" disabled={consultando}
               onClick={() => atualizar(() => router.refresh())}>
               {consultando ? "Consultando…" : "Atualizar estoque"}

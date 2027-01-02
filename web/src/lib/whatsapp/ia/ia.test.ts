@@ -15,6 +15,8 @@ describe("regras do atendimento", () => {
     expect((await consultarDisponibilidade({ peca: "camiseta", tamanho: "8" })).situacao).toBe("incompleta");
     const consulta = await consultarDisponibilidade({ peca: "camiseta-manga-curta", tamanho: "8" });
     expect(consulta.situacao).toBe("confirmar");
+    expect((await consultarDisponibilidade({ peca: "blusa", tamanho: "M", quantidade: 3 })).texto).toContain("3 × Blusa");
+    expect((await consultarDisponibilidade({ peca: "blusa", tamanho: "M", quantidade: 0 })).situacao).toBe("incompleta");
     expect(JSON.stringify(consulta)).not.toMatch(/em estoque|temos sim|esgotad/i);
   });
 

@@ -11,8 +11,10 @@ beforeEach(() => {
   mocks.rede.mockResolvedValue({ direto: true, saldos: { "bermuda:8": 2, "blusa:10": 11 } });
 });
 
-it("confere apenas os tamanhos da lista, com zero para a grade ausente", async () => {
-  expect(await saldoDaLista("UJ1-B8-A6")).toEqual({ "bermuda:8": 2, "blusa:6": 0 });
+it("confere apenas os tamanhos da lista, sem inventar zero para a grade ausente", async () => {
+  expect(await saldoDaLista("UJ1-B8-A6")).toEqual({ "bermuda:8": 2 });
+  mocks.rede.mockResolvedValueOnce({ direto: true, saldos: { "blusa:6": 0 } });
+  expect(await saldoDaLista("UJ1-A6")).toEqual({ "blusa:6": 0 });
   mocks.rede.mockResolvedValueOnce({ direto: false });
   expect(await saldoDaLista("UJ1-B8")).toBeNull();
 });

@@ -23,6 +23,7 @@ import { useRevisao } from "./use-revisao";
 
 type Props = {
   operacao: boolean;
+  fila: boolean;
   comLista: boolean;
   rascunho: RevisaoSalva | null;
   falhaRevisao: boolean;
@@ -35,7 +36,7 @@ type Props = {
   venda: string;
 };
 
-export function Revisao({ operacao, comLista, reserva, rascunho, falhaRevisao, direto, falhaEstoque, pontos, saldos, liberado, venda }: Props) {
+export function Revisao({ fila, operacao, comLista, reserva, rascunho, falhaRevisao, direto, falhaEstoque, pontos, saldos, liberado, venda }: Props) {
   const { aluno, escola, kit } = reserva;
   const { rascunho: avulso, hidratado } = usePedidoRascunho();
   const [listaOculta, ocultarLista] = useState(false);
@@ -142,11 +143,11 @@ export function Revisao({ operacao, comLista, reserva, rascunho, falhaRevisao, d
                 }}>
                   <option value="">Sem a peça</option>
                   {TAMANHOS_KIT.map((t) => {
-                    const saldo = saldos[catalogoId + ":" + t] ?? 0;
+                    const saldo = saldos[catalogoId + ":" + t];
                     return (
                       <option key={t} value={t}>Tam. {t}
                         {liberado && direto && !falhaEstoque &&
-                          (saldo >= quantidade ? " · disponível" : saldo ? " · só 1 disponível" : " · sem estoque")}
+                          (saldo === undefined ? " · em conferência" : saldo ? " · " + saldo + " livres" : " · sem estoque")}
                       </option>
                     );
                   })}
@@ -221,7 +222,7 @@ export function Revisao({ operacao, comLista, reserva, rascunho, falhaRevisao, d
           ) : falhaEstoque ? (
             <p role="alert">Não conseguimos conferir o estoque ou os pedidos. <Link href="/conta/pedidos">Confira seus pedidos</Link> antes de tentar novamente.</p>
           ) : receber === "ponto" || direto ? (
-            <Retirada canal={receber} reservaId={reserva.id} versao={versao} pedido={pedido} pontos={pontos} saldos={saldos} local={local}
+            <Retirada fila={fila} canal={receber} reservaId={reserva.id} versao={versao} pedido={pedido} pontos={pontos} saldos={saldos} local={local}
               mudar={selecionar} venda={venda} logado revisado />
           ) : (
             <>

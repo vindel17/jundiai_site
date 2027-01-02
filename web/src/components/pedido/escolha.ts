@@ -25,9 +25,14 @@ export function ajusteDeEstoque(draft: DraftMap, saldos: Saldos) {
   const ajustado = { ...draft };
   const mudancas: string[] = [];
   let quantidade = 0;
+  let incerto = false;
   for (const [id, linha] of Object.entries(draft)) {
     if (!linha.selected || !linha.tamanho) continue;
-    const saldo = saldos[id + ":" + linha.tamanho] ?? 0;
+    const saldo = saldos[id + ":" + linha.tamanho];
+    if (saldo === undefined) {
+      incerto = true;
+      continue;
+    }
     quantidade += Math.min(linha.qty, saldo);
     if (saldo >= linha.qty) continue;
     const nome = getCatalogItem(id)?.name;
@@ -36,5 +41,5 @@ export function ajusteDeEstoque(draft: DraftMap, saldos: Saldos) {
       ? { ...linha, qty: saldo }
       : { selected: false, qty: 1, tamanho: "" };
   }
-  return { ajustado, mudancas, quantidade };
+  return { ajustado, mudancas, quantidade, incerto };
 }

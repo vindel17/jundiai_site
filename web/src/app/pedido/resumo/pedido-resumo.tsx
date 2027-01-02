@@ -45,6 +45,7 @@ function Retomar({ atalhos, comLista }: { atalhos: Atalho[] | null; comLista: bo
 export function PedidoResumo({
   atalhos,
   antesDoVoucher,
+  fila,
   direto,
   falhaEstoque,
   convite,
@@ -55,6 +56,7 @@ export function PedidoResumo({
 }: {
   atalhos: Atalho[] | null;
   antesDoVoucher: boolean;
+  fila: boolean;
   direto: boolean;
   falhaEstoque: boolean;
   convite?: boolean;
@@ -89,7 +91,7 @@ export function PedidoResumo({
   const casa = pedido.delivery === "entrega";
   const frete = freteDaFamilia(total, casa);
   const ajuste = confirmarNoSite ? ajusteDeEstoque(rascunho.draft, saldos) : null;
-  const novoTotal = ajuste?.mudancas.length && ajuste.quantidade
+  const novoTotal = ajuste?.mudancas.length && !ajuste.incerto && ajuste.quantidade
     ? calcTotalCents(linhasDoRascunho(ajuste.ajustado, true)) : 0;
   const novoFrete = novoTotal ? freteDaFamilia(novoTotal, casa) : 0;
   const deliveryLabel = noPonto
@@ -156,7 +158,7 @@ export function PedidoResumo({
         </section>
       )}
 
-      {confirmarNoSite && logado && !ajuste?.mudancas.length && (
+      {confirmarNoSite && logado && !ajuste?.incerto && !ajuste?.mudancas.length && (
         <section className="uj-section" id="fechamento" style={{ padding: 0 }}>
           <div className="uj-step-head" style={{ marginTop: "1.5rem" }}>
             <h2>Para quem é o uniforme?</h2>
@@ -187,6 +189,7 @@ export function PedidoResumo({
 
       {confirmarNoSite ? (
         <Retirada
+          fila={fila}
           canal={noPonto ? "ponto" : pedido.delivery === "entrega" ? "casa" : "loja"}
           pedido={pedido}
           pontos={pontos}

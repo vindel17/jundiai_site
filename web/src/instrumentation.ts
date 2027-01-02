@@ -126,7 +126,13 @@ export function register() {
     setInterval(async () => {
       try {
         const { adminConfigurado, createSupabaseAdminClient } = await import("./lib/supabase/admin");
-        if (adminConfigurado()) await createSupabaseAdminClient().rpc("expirar_estoque").throwOnError();
+        if (adminConfigurado()) {
+          await createSupabaseAdminClient().rpc("expirar_estoque").throwOnError();
+          if (separacaoHabilitada()) {
+            const { processarReposicao } = await import("./lib/estoque/avisos");
+            if (!(await processarReposicao())) console.warn("[estoque] Pendências na fila de reposição.");
+          }
+        }
       } catch {
         console.warn("[estoque] Falha ao liberar reservas vencidas.");
       }

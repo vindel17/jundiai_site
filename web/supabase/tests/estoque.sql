@@ -5,6 +5,7 @@ do $$
 declare
  mae uuid:=gen_random_uuid(); adm uuid:=gen_random_uuid();
  d jsonb; v venda_ponto;
+ destino jsonb:='{"cep":"13200000","destinatario":"Teste","logradouro":"Rua Teste","numero":"1","bairro":"Centro","cidade":"Jundiaí","uf":"SP"}';
 begin
  assert not has_function_privilege('authenticated','public.expirar_estoque()','execute');
  assert not has_function_privilege('service_role','public.operar_ponto_0022(text,uuid,text,boolean,jsonb)','execute');
@@ -13,11 +14,11 @@ begin
  d:=jsonb_build_object('venda',gen_random_uuid(),'canal','casa','escola','EMEB','aluno','Teste','total',4083)
    ||'{"itens":[{"sku":"teste:1","qty":1}]}';
  begin
-  perform operar_ponto('pedido',mae,'111',false,d||'{"itens":[{"sku":"teste:1","qty":1},{"sku":"teste:2","qty":1}]}');
+  perform operar_ponto('pedido',mae,'111',false,d||'{"itens":[{"sku":"teste:1","qty":1},{"sku":"teste:2","qty":1}]}',destino);
   assert false;
  exception when raise_exception then null; end;
  assert (select saldo=1 and reservado=0 from saldo_central where sku='teste:1');
- perform operar_ponto('pedido',mae,'111',false,d);
+ perform operar_ponto('pedido',mae,'111',false,d,destino);
  select * into strict v from venda_ponto where id=(d->>'venda')::uuid;
  assert v.expira_em-v.criado=interval '30 minutes';
  assert (select saldo=0 and reservado=1 from saldo_central where sku='teste:1');

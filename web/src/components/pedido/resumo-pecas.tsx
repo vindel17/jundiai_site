@@ -4,7 +4,7 @@ import { formatBRL, getCatalogItem } from "@/data/catalogo";
 import { calcTotalCents, splitLines, type PedidoLine } from "@/lib/pedido-state";
 import type { Saldos } from "@/lib/pontos/regras";
 
-function ResumoLine({ line, saldo }: { line: PedidoLine; saldo?: number }) {
+function ResumoLine({ line, saldo }: { line: PedidoLine; saldo?: number | null }) {
   const item = getCatalogItem(line.itemId);
 
   return (
@@ -21,7 +21,9 @@ function ResumoLine({ line, saldo }: { line: PedidoLine; saldo?: number }) {
           {line.qty === 1 ? "unidade" : "unidades"}
           {item && !line.aguardando && line.qty > 1 && ` · ${formatBRL(item.priceCents)} cada`}
         </span>
-        {saldo !== undefined && saldo < line.qty && (
+        {saldo === null && <span className="uj-resumo-falta">Em conferência</span>}
+        {typeof saldo === "number" && saldo >= line.qty && <span>{saldo} disponíveis no total</span>}
+        {typeof saldo === "number" && saldo < line.qty && (
           <span className="uj-resumo-falta">
             {saldo ? (saldo === 1 ? "Só 1 disponível" : `Só ${saldo} disponíveis`) : "Sem estoque"}
           </span>
@@ -43,7 +45,7 @@ export function ResumoPecas({ linhas, frete = 0, casa, saldos }: {
       <ul className="uj-resumo-list">
         {comprando.map((line) => (
           <ResumoLine key={`${line.itemId}-${line.tamanho}`} line={line}
-            saldo={saldos ? (saldos[line.itemId + ":" + line.tamanho] ?? 0) : undefined} />
+            saldo={saldos ? (saldos[line.itemId + ":" + line.tamanho] ?? null) : undefined} />
         ))}
       </ul>
 

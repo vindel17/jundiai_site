@@ -27,7 +27,7 @@ type Props = {
 function descricaoDoSaldo(saldo: number, qtd: number) {
   if (saldo <= 0) return "Sem estoque. Peça um aviso no resumo.";
   if (saldo < qtd) return `Há ${saldo} em estoque. Você escolheu ${qtd}. Revise a quantidade.`;
-  return saldo === 1 ? "1 disponível na central" : `${saldo} disponíveis na central`;
+  return saldo === 1 ? "1 disponível no total" : `${saldo} disponíveis no total`;
 }
 
 export function PedidoItemList({
@@ -48,7 +48,7 @@ export function PedidoItemList({
           item.image.endsWith(".jpg") || item.image.endsWith(".png");
         const saldo =
           saldos && row.tamanho
-            ? (saldos[item.id + ":" + row.tamanho] ?? 0)
+            ? saldos[item.id + ":" + row.tamanho]
             : undefined;
         const disponibilidade = row.tamanho
           ? getDisponibilidade(item.id, row.tamanho)
@@ -95,14 +95,14 @@ export function PedidoItemList({
             {row.selected ? (
               <div className="uj-product-detail" id={detailId} tabIndex={-1}>
                 <p className="uj-detail-label">{item.name} · {formatBRL(item.priceCents)} por peça</p>
-                <p className="uj-detail-label">{saldos ? "Tamanho e estoque na central" : "Qual o tamanho?"}</p>
+                <p className="uj-detail-label">{saldos ? "Tamanho e estoque total disponível" : "Qual o tamanho?"}</p>
                 <div
                   className={saldos ? "uj-sizes uj-sizes-stock" : "uj-sizes"}
                   role="group"
                   aria-label={`Tamanho de ${item.name}`}
                 >
                   {TAMANHOS.map((t) => {
-                    const disponiveis = saldos ? (saldos[item.id + ":" + t] ?? 0) : undefined;
+                    const disponiveis = saldos ? saldos[item.id + ":" + t] : undefined;
                     const classe = disponiveis === undefined ? getDisponibilidade(item.id, t).status :
                       disponiveis ? "com-saldo" : "sem-saldo";
                     return (
@@ -116,6 +116,7 @@ export function PedidoItemList({
                         onClick={() => onTamanho(item.id, t)}
                       >
                         {t}
+                        {saldos && disponiveis === undefined && <small>A conferir</small>}
                         {disponiveis !== undefined && (
                           <small>{disponiveis ? `${disponiveis} un.` : "Em falta"}</small>
                         )}
@@ -135,7 +136,7 @@ export function PedidoItemList({
                   >
                     {!aberta ? `Lista para consulta. Compras com voucher a partir de ${COMPRAS_VOUCHER_LABEL}.`
                       : saldo === undefined
-                      ? describeDisponibilidade(disponibilidade)
+                      ? saldos ? "Vamos conferir este tamanho antes de confirmar." : describeDisponibilidade(disponibilidade)
                       : descricaoDoSaldo(saldo, row.qty)}
                   </p>
                 ) : null}

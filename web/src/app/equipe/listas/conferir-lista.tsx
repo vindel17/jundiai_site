@@ -37,9 +37,9 @@ export function ConferirLista() {
         <>
           <h2 role="status">{quantidade} {quantidade === 1 ? "peça" : "peças"} · valor do catálogo</h2>
           <p>Confira as peças e os tamanhos com a família. Se já houver um pedido, confira o número no caixa.</p>
-          <p role="status">{consultando ? "Consultando o estoque central…" :
+          <p role="status">{consultando ? "Consultando o estoque geral…" :
             saldos === null ? "Saldo indisponível. Confira com a central." : completa ?
-              "Há saldo livre para toda a lista neste momento." : "Confira as peças com saldo insuficiente."}</p>
+              "Há saldo livre para toda a lista neste momento." : "Confira as peças com saldo insuficiente ou em conferência."}</p>
           <ResumoPecas linhas={linhas} saldos={saldos ?? undefined} />
           <p>Esta consulta não registra venda, pagamento ou retirada e não altera o estoque.</p>
           <button type="button" className="btn-secondary" disabled={consultando} onClick={() => conferir(linhas)}>Atualizar estoque</button>

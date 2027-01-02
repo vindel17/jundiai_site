@@ -132,7 +132,7 @@ beforeEach(() => {
   simulado.avisos.length = 0;
   simulado.completar.mockReset();
   simulado.rede.mockReset().mockResolvedValue({
-    direto: true, erro: false, saldos: { "bermuda:8": 1, "blusa:10": 1, "camiseta-manga-curta:8": 2 },
+    direto: true, erro: false, saldos: { "bermuda:8": 1, "blusa:8": 0, "blusa:10": 1, "camiseta-manga-curta:8": 2 },
   });
   simulado.separacao.mockReset().mockResolvedValue(true);
   simulado.perfil.mockReset().mockResolvedValue(null);
@@ -347,12 +347,17 @@ describe("compra e atendimento com o estoque da loja", () => {
     expect(simulado.completar).not.toHaveBeenCalled();
     expect(simulado.rpc).not.toHaveBeenCalled();
 
-    simulado.rede.mockResolvedValueOnce({ direto: true, saldos: {} });
+    expect(primeira.texto).toContain("1 no total");
+    expect(primeira.texto).toContain("Estoque geral às 09:00");
+    simulado.rede.mockResolvedValueOnce({ direto: true, saldos: { "bermuda:8": 0 } });
     const [segunda] = await enviar({ texto: "E para hoje?" });
     expect(segunda.texto).toContain("Bermuda · tam. 8 · em falta");
     expect(simulado.rede).toHaveBeenCalledTimes(2);
     expect(simulado.separacao).toHaveBeenCalledTimes(1);
-    expect((await enviar({ texto: "E 16?" }))[0].texto).toContain("/comprar?itens=bermuda:16:1");
+    const semContagem = (await enviar({ texto: "E 16?" }))[0].texto;
+    expect(semContagem).toContain("/comprar?itens=bermuda:16:1");
+    expect(semContagem).toContain("em conferência");
+    expect(semContagem).not.toContain("em falta");
   });
 
   it("distingue vaga na bancada, estoque da peça e atendimento presencial", async () => {

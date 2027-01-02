@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Pagamento } from "./pagamento";
 import { Analise } from "./analise";
 import { estados, type Parceiro } from "@/lib/pontos/jornada";
@@ -18,7 +19,7 @@ export default async function Gestao() {
   const acesso = await acessoMetricas("/equipe/pontos");
   if (!acesso.ok)
     return <NegadoAdmin titulo="Pontos parceiros" aviso={acesso.aviso} />;
-  const { saldos, reservados, direto, erro, agora } = await rede();
+  const { saldos, reservados, direto, erro, agora, porLocal } = await rede();
   if (!adminConfigurado() || erro)
     return (
       <NegadoAdmin
@@ -155,7 +156,7 @@ export default async function Gestao() {
       </section>
       <section>
         <h2>Estoque e reservas</h2>
-        <b>{somar(saldos) + somar(reservados)} peças em estoque · {somar(reservados)} reservadas · {somar(saldos)} livres</b>
+        {porLocal ? <Link href="/equipe/estoque">Conferir os locais, remessas, reservas e produção</Link> : <b>{somar(saldos) + somar(reservados)} peças em estoque · {somar(reservados)} reservadas · {somar(saldos)} livres</b>}
         <p>{pendentes.length} pedidos aguardando pagamento, incluindo {pendentes.filter(v => v.conferencia_em).length} em conferência.</p>
         {direto ? <p>Reservas ativas para entrega em casa e retirada na loja.</p> : (
           <>
@@ -166,7 +167,7 @@ export default async function Gestao() {
         )}
         <p>O prazo é de 30 minutos. Antes de cobrar, inicie a conferência para garantir as peças até a confirmação ou o cancelamento.</p>
       </section>
-      <Grade saldos={saldos} reservados={reservados} gestao />
+      {!porLocal && <Grade saldos={saldos} reservados={reservados} gestao />}
       <section>
         <h2>Entrega em casa e retirada na loja</h2>
         {!diretas.length && <p>Nenhum pedido registrado.</p>}

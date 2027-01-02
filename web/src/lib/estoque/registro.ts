@@ -116,3 +116,22 @@ export async function lerProcuraPeriodo(dias: number, canal?: Canal, agora = new
   }
   return { linhas: somarProcura(registros, canal), fonte: "privado" as const };
 }
+
+// Também cobre a última unidade que outra família comprometeu entre a tela e
+// a confirmação. Usar antes de uma oferta, para não confundir a própria reserva
+// com falta de estoque. Uma falha de métrica não impede o atendimento.
+export async function procurarNaConta(telefone: string, itens: { sku: string; qty: number }[]) {
+  try {
+    if (!adminConfigurado() || !telefone || !itens.length) return;
+    const { data, error } = await createSupabaseAdminClient().from("saldo_central").select("*")
+      .in("sku", itens.map(i => i.sku)).abortSignal(AbortSignal.timeout(1500));
+    const saldos = error ? null : Object.fromEntries((data ?? [])
+      .filter(r => !r.suspenso && (!("contado_em" in r) || r.contado_em))
+      .map(r => [r.sku, r.saldo]));
+    const linhas = itens.map(i => {
+      const [itemId, tamanho] = i.sku.split(":");
+      return { itemId, tamanho: tamanho as PedidoLine["tamanho"], qty: i.qty };
+    });
+    await registrarProcura("site", identidadeTelefone(telefone), linhas, saldos);
+  } catch { alertar(); }
+}

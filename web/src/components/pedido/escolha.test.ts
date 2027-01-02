@@ -44,7 +44,7 @@ describe("Da conversa à escolha no site", () => {
 describe("Prévia de ajuste ao estoque", () => {
   const { draft } = escolhaDoLink({ itens: "bermuda:8:2,blusa:10:2,calca:16:1" })!;
   it("sugere reduzir ou remover apenas o necessário sem alterar a escolha original", () => {
-    const ajuste = ajusteDeEstoque(draft, { "bermuda:8": 1, "blusa:12": 5, "calca:16": 10 });
+    const ajuste = ajusteDeEstoque(draft, { "bermuda:8": 1, "blusa:10": 0, "blusa:12": 5, "calca:16": 10 });
     expect(ajuste.quantidade).toBe(2);
     expect(ajuste.mudancas).toHaveLength(2);
     expect(ajuste.ajustado.bermuda.qty).toBe(1);
@@ -56,7 +56,10 @@ describe("Prévia de ajuste ao estoque", () => {
   });
 
   it("distingue falta total de uma lista que cabe no saldo", () => {
-    expect(ajusteDeEstoque(draft, {}).quantidade).toBe(0);
+    const incerta = ajusteDeEstoque(draft, {});
+    expect(incerta.quantidade).toBe(0);
+    expect(incerta.incerto).toBe(true);
+    expect(incerta.ajustado).toEqual(draft);
     const todos = ajusteDeEstoque(draft, { "bermuda:8": 2, "blusa:10": 2, "calca:16": 1 });
     expect(todos.quantidade).toBe(5);
     expect(todos.mudancas).toHaveLength(0);

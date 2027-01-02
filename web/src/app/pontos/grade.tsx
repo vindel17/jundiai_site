@@ -16,7 +16,7 @@ export function Grade({
 }) {
   return (
     <section>
-      <h2>Estoque central</h2>
+      <h2>Estoque geral</h2>
       <p>
         {gestao
           ? "Informe o estoque físico por tamanho, incluindo as peças reservadas. Deixe de fora amostras e pedidos já pagos."
@@ -26,9 +26,9 @@ export function Grade({
         <details key={item.id}>
           <summary>{item.name}</summary>
           {TAMANHOS.map((tamanho) => {
-            const saldo = saldos[item.id + ":" + tamanho] ?? 0;
+            const saldo = saldos[item.id + ":" + tamanho] ?? (gestao ? 0 : undefined);
             const reservado = reservados[item.id + ":" + tamanho] ?? 0;
-            const fisico = saldo + reservado;
+            const fisico = (saldo ?? 0) + reservado;
             const campos = { itemId: item.id, tamanho };
             return (
               <div className="linha" key={tamanho}>
@@ -50,7 +50,7 @@ export function Grade({
                       defaultValue={fisico}
                     />
                   </Formulario>
-                ) : saldo > 0 ? (
+                ) : saldo === undefined ? <span>Em conferência</span> : saldo > 0 ? (
                   <span>{saldo} em estoque</span>
                 ) : avisos === "ativo" ? (
                   <Formulario

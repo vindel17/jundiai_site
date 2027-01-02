@@ -18,7 +18,7 @@ export async function saldoDaLista(codigo: string): Promise<Saldos | null> {
   const consulta: Saldos = {};
   for (const linha of linhasDoRascunho(draft)) {
     const sku = linha.itemId + ":" + linha.tamanho;
-    consulta[sku] = saldos[sku] ?? 0;
+    if (saldos[sku] !== undefined) consulta[sku] = saldos[sku];
   }
   return consulta;
 }

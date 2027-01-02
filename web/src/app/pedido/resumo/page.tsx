@@ -27,13 +27,14 @@ export default async function PedidoResumoPage() {
     conta = user;
   }
   const antesDoVoucher = !comprasAbertas();
-  const { pontos, saldos, direto, erro } = antesDoVoucher
-    ? { pontos: [], saldos: {}, direto: false, erro: false }
+  const { pontos, saldos, direto, erro, fila } = antesDoVoucher
+    ? { pontos: [], saldos: {}, direto: false, erro: false, fila: false }
     : await rede("familia");
   const logado = Boolean(conta);
   const atalhos = await atalhosDaConta(conta).catch(() => null);
   return (
     <PedidoResumo
+      fila={fila}
       atalhos={atalhos}
       antesDoVoucher={antesDoVoucher}
       venda={crypto.randomUUID()}

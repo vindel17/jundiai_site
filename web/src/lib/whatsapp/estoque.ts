@@ -32,23 +32,29 @@ export async function consultarLista(itens: PedidoLine[], casa = false, telefone
   const saldos = central?.direto && !central.erro ? central.saldos : null;
   if (telefone) await registrarProcura("whatsapp", identidadeTelefone(telefone), itens, saldos);
   const faltas: PedidoLine[] = [];
+  let semContagem = false;
+  const hora = new Date(central?.agora ?? Date.now()).toLocaleTimeString("pt-BR", {
+    hour: "2-digit", minute: "2-digit", timeZone: "America/Sao_Paulo",
+  });
   const linhas = itens.map(item => {
     const nome = getCatalogItem(item.itemId)!.name;
     const descricao = `${item.qty} × ${nome} · tam. ${item.tamanho}`;
     if (!saldos) return descricao;
-    const saldo = saldos[item.itemId + ":" + item.tamanho] ?? 0;
-    if (saldo >= item.qty) return descricao + " · disponível na consulta";
+    const saldo = saldos[item.itemId + ":" + item.tamanho];
+    if (saldo === undefined) { semContagem = true; return descricao + " · em conferência"; }
+    if (saldo >= item.qty) return descricao + ` · disponível (${saldo} no total)`;
     faltas.push(item);
     return descricao + (saldo ? ` · só ${saldo} agora` : " · em falta");
   });
-  const situacao = !saldos ? "confirmar" : faltas.length ? "falta" : "disponivel";
+  const situacao = !saldos || semContagem ? "confirmar" : faltas.length ? "falta" : "disponivel";
   const separar = situacao === "disponivel" && !casa
     ? await consultarSeparacaoLoja().catch(() => null) : null;
   const valor = calcTotalCents(itens);
   const frete = freteDaFamilia(valor, casa);
   const orientacao = !aberta
     ? `Você já pode guardar sua lista. As compras com o voucher começam em ${COMPRAS_VOUCHER_LABEL}. O estoque será conferido na compra.`
-    : !saldos ? "Não consegui confirmar o estoque agora. Você pode guardar a lista pelo link e pedir ajuda à equipe por aqui."
+    : !saldos || semContagem ? "Não consegui confirmar o estoque agora. Você pode guardar a lista pelo link e pedir ajuda à equipe por aqui."
+    : faltas.length && central?.fila ? "No link, abra o resumo para entrar na fila de reserva gratuita. Você também pode pedir só o aviso de reposição."
     : faltas.length ? "Você pode ajustar sua lista no site. Para os tamanhos sem nenhuma unidade, peça o aviso de reposição."
     : casa ? "Simulação de frete · " + (frete ? `${formatBRL(frete)} por Pix.` : "Entrega grátis para esta lista.") +
         " Confira as opções para seu endereço no site. O pagamento com o voucher é presencial."
@@ -56,6 +62,7 @@ export async function consultarLista(itens: PedidoLine[], casa = false, telefone
     : separar === false ? "A separação antecipada está pausada. A equipe pode ajudar na loja."
     : "Não consegui conferir a fila de separação agora. Veja as opções no site.";
   const texto = [
+    ...(saldos ? [`Estoque geral às ${hora} · aguarde a confirmação antes de ir buscar.`] : []),
     ...linhas,
     `Valor das peças da lista · ${formatBRL(valor)}`,
     "",

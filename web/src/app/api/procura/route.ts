@@ -16,10 +16,10 @@ async function disponibilidade(skus: string[]) {
   const db = createSupabaseAdminClient();
   const [config, estoque] = await Promise.all([
     db.from("config_estoque").select("ativo").single(),
-    db.from("saldo_central").select("sku,saldo").in("sku", skus),
+    db.from("saldo_central").select("*").in("sku", skus),
   ]);
   if (!config.data?.ativo || estoque.error) return null;
-  return Object.fromEntries(estoque.data.map(i => [i.sku, i.saldo])) as Record<string, number>;
+  return Object.fromEntries(estoque.data.filter(i => !i.suspenso && (!("contado_em" in i) || i.contado_em)).map(i => [i.sku, i.saldo])) as Record<string, number>;
 }
 
 async function identificar(req: NextRequest, visitante: string) {

@@ -51,6 +51,12 @@ export default function PrivacidadePage() {
           </p>
 
           <p>
+            Se você pedir para reservar quando chegar, registramos a peça, o tamanho,
+            a quantidade, sua preferência por uma oferta parcial e a autorização
+            para contato no WhatsApp. Você pode sair da fila em Meus pedidos.
+            A análise de reposição usa somente totais por produto e tamanho.
+          </p>
+          <p>
             Para pedidos nos pontos parceiros, registramos WhatsApp, aluno,
             escola, peças, valores, ponto escolhido e movimentações de retirada
             e troca. Ao abrir um link de parceiro, um cookie registra por até

@@ -2,6 +2,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { enviarTemplate } from "@/lib/whatsapp/enviar";
 
 export async function enviarAvisos() {
+  if (process.env.PONTOS_FILA_ATIVA !== "1") return true;
   const db = createSupabaseAdminClient();
   const { data, error } = await db.rpc("obter_avisos_ponto");
   if (error) return false;
@@ -21,6 +22,7 @@ export async function enviarAvisos() {
           : process.env.WHATSAPP_ESTOQUE_TEMPLATE;
         if (!template) throw Error("Modelo pendente");
         await enviarTemplate(a.telefone, template, a.parametros, {
+          ...(a.sacola ? { referencia: "uj-estoque/sacola/" + a.id } : {}),
           signal: AbortSignal.timeout(8000),
         });
         await db

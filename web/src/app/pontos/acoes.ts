@@ -1,5 +1,6 @@
 "use server";
 import { correspondeAoKit, revisaoSalva, type Escolhas } from "@/lib/operacao/familia";
+import { procurarNaConta } from "@/lib/estoque/registro";
 import { comprasAbertas } from "@/lib/reserva/pedido";
 import { listarReservasDoTelefone, reservasAtivas } from "@/lib/reserva/consultas";
 import { enderecoEntrega, type Endereco } from "@/lib/pontos/endereco";
@@ -62,6 +63,10 @@ export async function executar(acao: Acao, _: string, form: FormData) {
   const jar = await cookies();
   const db = createSupabaseAdminClient();
   let endereco: Endereco | undefined;
+  if (acao === "aviso" && (!comprasAbertas() || !operacaoDisponivel()))
+    return "Os avisos de reposição ainda não estão disponíveis.";
+  if (acao === "aviso" && "sku" in dados && user.phone)
+    await procurarNaConta(user.phone, [{ sku: dados.sku, qty: 1 }]);
   if (acao === "pedido") {
     const pedido = dados as ReturnType<typeof operacoes.pedido.parse>;
     if (!user.phone || !user.phone_confirmed_at) return "Confirme seu WhatsApp.";
@@ -114,6 +119,8 @@ export async function executar(acao: Acao, _: string, form: FormData) {
     });
     if (error) {
       if (error.code === "P0001") {
+        if (acao === "pedido" && "itens" in dados && user.phone && /saldo insuficiente|peça em conferência/i.test(error.message))
+          await procurarNaConta(user.phone, dados.itens);
         if (["pedido","pagar","conferir","estoque"].includes(acao)) refresh();
         return error.message;
       }

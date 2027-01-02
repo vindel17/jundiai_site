@@ -31,6 +31,7 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 it("não envia o modelo de retirada já paga se faltar o modelo de sacola", async () => {
+  vi.stubEnv("PONTOS_FILA_ATIVA", "1");
   vi.stubEnv("WHATSAPP_RETIRADA_TEMPLATE", "retirada");
   vi.stubEnv("WHATSAPP_ESTOQUE_TEMPLATE", "reposicao");
   vi.stubEnv("WHATSAPP_SACOLA_TEMPLATE", "");
@@ -56,10 +57,20 @@ it("não envia o modelo de retirada já paga se faltar o modelo de sacola", asyn
 });
 
 it("envia um aviso de sacola pronta com número curto e endereço, sem o código privado", async () => {
+  vi.stubEnv("PONTOS_FILA_ATIVA", "1");
   vi.stubEnv("WHATSAPP_RETIRADA_TEMPLATE", "retirada");
   vi.stubEnv("WHATSAPP_ESTOQUE_TEMPLATE", "reposicao");
   vi.stubEnv("WHATSAPP_SACOLA_TEMPLATE", "sacola");
   expect(await enviarAvisos()).toBe(true);
-  expect(mensagem).toHaveBeenCalledWith("5533", "sacola", ["abcdefff", "Rua 1"], expect.anything());
+  expect(mensagem).toHaveBeenCalledWith("5533", "sacola", ["abcdefff", "Rua 1"],
+    expect.objectContaining({ referencia: "uj-estoque/sacola/3" }));
   expect(marcar).toHaveBeenCalledWith("3");
+});
+
+it("não tenta nenhum envio com a fila desligada, mesmo com modelo", async () => {
+  vi.stubEnv("PONTOS_FILA_ATIVA", "0");
+  vi.stubEnv("WHATSAPP_SACOLA_TEMPLATE", "sacola");
+  expect(await enviarAvisos()).toBe(true);
+  expect(mensagem).not.toHaveBeenCalled();
+  expect(marcar).not.toHaveBeenCalled();
 });

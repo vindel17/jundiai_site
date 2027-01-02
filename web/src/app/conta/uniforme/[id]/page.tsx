@@ -24,7 +24,7 @@ export default async function Uniforme({ params, searchParams }: {
   if (!reserva) notFound();
 
   const operacao = operacaoDisponivel();
-  const { pontos, saldos, direto, erro } = await rede("familia");
+  const { pontos, saldos, direto, erro, fila } = await rede("familia");
   const liberado = comprasAbertas();
   let falhaConsulta = erro;
   if (liberado && !erro) {
@@ -51,6 +51,7 @@ export default async function Uniforme({ params, searchParams }: {
       key={id}
       comLista={(await searchParams)?.origem === "lista"}
       reserva={{ id, aluno, escola, kit, tamanhos, entrega }}
+      fila={fila}
       operacao={operacao}
       liberado={liberado}
       rascunho={rascunho.data ?? null}

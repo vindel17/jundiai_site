@@ -1,4 +1,6 @@
 import Link from "next/link";
+import { Esperas, dataLoja } from "./esperas";
+import { AcaoFila } from "@/app/pontos/fila";
 import { AtualizarPedidos } from "./atualizar";
 import { Andamento } from "./andamento";
 import { operacaoDisponivel } from "@/lib/pontos/liberacao";
@@ -54,6 +56,7 @@ export default async function Pedidos() {
     <main className="pontos">
       <Link href="/conta">← Minha conta</Link>
       <h1>Pedidos, retiradas e trocas</h1>
+      {operacaoDisponivel() && <Esperas familia={user.id} />}
       {!!vendas.length && <AtualizarPedidos acompanhar={vendas.some(v => ["pagamento","rota","disponivel"].includes(v.estado))}
         noCaixa={vendas.some(v => v.pagar_na_retirada && v.estado === "pagamento" && !!v.conferencia_em)} />}
       {!vendas.length && (
@@ -90,6 +93,12 @@ export default async function Pedidos() {
           <article key={v.id} id={`pedido-${v.id}`}>
             <small>#{v.id.slice(0, 8)} · {situacaoDoPedido(v)}</small>
             <h2>{v.aluno} · {local}</h2>
+            {v.prazo_ativo && v.estado === "pagamento" && v.etapa === "pronto" && !v.conferencia_em && !v.cancelamento_em && <>
+              {v.guardar_ate ? <p>Guardamos até <strong>{dataLoja(v.guardar_ate)}</strong>, horário de Brasília.</p>
+                : <p>Confira o prazo de guarda com a equipe. O aviso ainda não tem prazo confirmado.</p>}
+              {v.guardar_ate && !v.prorrogado && <AcaoFila campos={{ acao: "prorrogar", venda: v.id }}
+                rotulo="Pedir mais um dia de atendimento" sucesso="Prazo ampliado." />}
+            </>}
             {v.cancelamento_em && <p>Recebemos seu pedido de cancelamento. A equipe vai devolver as peças ao estoque. Não é preciso ir à loja.</p>}
             {v.etapa && !v.cancelamento_em && v.estado !== "cancelado" && (
               <Andamento pedido={v} janela={janelas.find(j => j.id === v.janela)}
